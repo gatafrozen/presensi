@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -1532,25 +1532,208 @@ body {
 
 .pagination-bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
   gap: 6px;
   margin-top: 16px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.pagination-summary-badge {
+  margin-right: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  padding-right: 8px;
 }
 
 .pagination-btn {
   background-color: #f8fafc;
   border: 1px solid var(--border-subtle);
-  padding: 6px 12px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   font-size: 0.8rem;
   font-weight: 700;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background-color: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination-btn.pagination-nav-btn {
+  background-color: #ffffff;
+  color: #0f172a;
+  padding: 0 12px;
 }
 
 .pagination-btn.active {
   background-color: var(--primary-teal);
   color: white;
   border-color: var(--primary-teal);
+}
+
+.pagination-ellipsis {
+  padding: 0 4px;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.pagination-jump-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.pagination-jump-input {
+  width: 58px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+/* BATCH 58: KONTROL GESER ATAS & STICKY KOLOM NAMA (OPSI 1B) */
+.table-top-scroll-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-table-scroll {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-table-scroll:hover:not(:disabled) {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+
+.btn-table-scroll:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.table-top-scrollbar-track {
+  flex: 1;
+  min-width: 50px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 14px;
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+.table-top-scrollbar-track::-webkit-scrollbar {
+  height: 10px;
+}
+
+.table-top-scrollbar-track::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+.table-top-scrollbar-track::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 999px;
+}
+
+.table-top-scrollbar-track::-webkit-scrollbar-thumb:hover {
+  background: #0f766e;
+}
+
+#attendance-top-scrollbar-inner {
+  height: 1px;
+}
+
+#table-admin-attendance thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background-color: #f8fafc;
+  min-width: 175px;
+  max-width: 230px;
+  border-right: 1px solid #e2e8f0;
+  box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.14);
+}
+
+#table-admin-attendance tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background-color: #ffffff;
+  min-width: 175px;
+  max-width: 230px;
+  border-right: 1px solid #e2e8f0;
+  box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.12);
+}
+
+#table-admin-attendance tbody tr:hover td:first-child {
+  background-color: #f8fafc;
+}
+
+#table-admin-attendance tbody tr.row-overtime-exceeded td:first-child {
+  background-color: #fff1f2 !important;
+  border-left: 4px solid #f43f5e;
+}
+
+#table-admin-attendance tbody tr.empty-table-row td:first-child {
+  position: static;
+  box-shadow: none;
+  border-right: none;
+  background-color: transparent;
+  max-width: none;
 }
 
 /* ==========================================================================
@@ -1864,6 +2047,305 @@ body {
 
 .btn-native-camera-trigger:active {
   transform: scale(0.98);
+}
+
+/* BATCH 57 (POINT 3): TAMPILAN PRESENSI KAMERA MOBILE ALA ABSENSI FLP ORANYE */
+.modal-camera-flp .modal-camera-card {
+  max-width: 450px;
+  border-radius: 20px;
+  background: #f59e0b;
+  overflow: hidden;
+  border: none;
+}
+
+.flp-header-orange {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: #ffffff;
+  border-bottom: none;
+  padding: 14px 16px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.flp-header-orange h3 {
+  color: #ffffff;
+  font-size: 1.08rem;
+  font-weight: 800;
+  margin: 0;
+  text-align: center;
+  flex: 1;
+}
+
+.flp-back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.flp-back-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.flp-header-spacer {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.flp-sheet-body {
+  background: #f8fafc;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  margin-top: -14px;
+  padding: 18px 16px 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.flp-section-label {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.flp-photo-rules-card {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  color: #c2410c;
+}
+
+.flp-rules-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #d97706;
+  margin-bottom: 4px;
+}
+
+.flp-rules-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.76rem;
+  line-height: 1.48;
+  color: #b45309;
+  font-weight: 600;
+}
+
+.flp-camera-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.flp-facing-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 24;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.flp-facing-pill.is-back {
+  background: rgba(234, 88, 12, 0.88);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.flp-switch-circle-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(71, 85, 105, 0.88);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.flp-switch-circle-btn:hover {
+  background: #ea580c;
+  transform: rotate(90deg);
+}
+
+.flp-switch-circle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.flp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.flp-camera-frame {
+  width: 224px;
+  max-width: 100%;
+  height: 270px;
+  border-radius: 10px;
+  margin: 0 auto;
+}
+
+.flp-camera-frame .face-frame-overlay {
+  top: 12%;
+  left: 14%;
+  right: 14%;
+  bottom: 18%;
+}
+
+.flp-camera-frame .corner {
+  width: 22px;
+  height: 22px;
+  border-color: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+}
+
+.flp-camera-frame .face-guideline-circle {
+  width: 108px;
+  height: 142px;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.flp-camera-frame .watermark-overlay-preview {
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  font-size: 0.62rem;
+  padding: 4px 6px;
+}
+
+.flp-location-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 13px 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.flp-location-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.flp-location-pin {
+  color: #f59e0b;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.flp-location-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.flp-coord-line {
+  font-size: 0.84rem;
+  color: #0f172a;
+  line-height: 1.38;
+}
+
+.flp-acc-line {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.flp-loc-branch-line {
+  font-size: 0.78rem;
+  color: #334155;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.flp-btn-refresh-loc {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #f59e0b;
+  background: #ffffff;
+  color: #d97706;
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.flp-btn-refresh-loc:hover {
+  background: #fff7ed;
+}
+
+.flp-footer-orange {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 12px 16px;
+  justify-content: center;
+}
+
+.flp-btn-submit-orange {
+  width: 100%;
+  justify-content: center;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+}
+
+.flp-btn-submit-orange:hover {
+  background: linear-gradient(135deg, #d97706, #c2410c);
 }
 
 /* Modal Luar Radius */
@@ -2446,7 +2928,7 @@ body {
     color: #000000 !important; 
     font-size: 10pt;
   }
-  .app-header, .filter-card, .pagination-bar, .admin-nav-bar, .admin-sidebar, 
+  .app-header, .filter-card, .pagination-bar, .table-top-scroll-bar, .admin-nav-bar, .admin-sidebar, 
   .btn-reminder-action, .export-actions, .toast-container, .staff-tabs-container, 
   .slip-control-card, .btn-primary, .btn-secondary, .mobile-bottom-nav, 
   .sidebar-backdrop, .auth-unified-portal, .btn-mobile-toggle, .shift-selection-card,
@@ -2459,6 +2941,11 @@ body {
     border: 1px solid #cbd5e1 !important;
     font-size: 8pt !important;
     padding: 6px 8px !important;
+  }
+  #table-admin-attendance thead th:first-child,
+  #table-admin-attendance tbody td:first-child {
+    position: static !important;
+    box-shadow: none !important;
   }
   .slip-paper-wrapper {
     box-shadow: none !important;
@@ -3284,6 +3771,74 @@ body {
 
   .portal-info-card {
     padding: 20px 16px;
+  }
+
+  /* BATCH 57 (POINT 3): Layar Penuh Mobile Presensi Kamera ala Gambar 2 */
+  #modal-camera.modal-camera-flp {
+    padding: 0;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  #modal-camera.modal-camera-flp .modal-camera-card {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+    margin: 0;
+    animation: flpSlideUp 0.22s ease-out;
+  }
+
+  @keyframes flpSlideUp {
+    from { opacity: 0.6; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #modal-camera.modal-camera-flp .flp-header-orange {
+    padding: 12px 14px 24px;
+  }
+
+  #modal-camera.modal-camera-flp .flp-sheet-body {
+    padding: 16px 14px 14px;
+  }
+
+  #modal-camera.modal-camera-flp .flp-camera-frame {
+    width: 205px;
+    height: 248px;
+  }
+
+  #modal-camera.modal-camera-flp .flp-footer-orange {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* BATCH 58: Sticky Kolom Nama, Kontrol Geser Atas, & Pagination Mobile */
+  #table-admin-attendance thead th:first-child,
+  #table-admin-attendance tbody td:first-child {
+    min-width: 132px;
+    max-width: 155px;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .btn-table-scroll {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .pagination-bar {
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .pagination-summary-badge {
+    width: 100%;
+    text-align: center;
+    margin-right: 0;
+    padding-right: 0;
+    margin-bottom: 2px;
   }
 }
 
@@ -5566,14 +6121,22 @@ body {
             <div class="pagination-info" id="pagination-info-text">Menampilkan 0 data</div>
           </div>
 
-          <div class="table-responsive">
+          <div class="table-top-scroll-bar" id="attendance-table-top-controls">
+            <button type="button" id="btn-att-scroll-left" class="btn-table-scroll" onclick="scrollAdminAttendanceHorizontal(-280)" title="Geser Tabel ke Kiri">&#9664; Geser Kiri</button>
+            <div class="table-top-scrollbar-track" id="attendance-top-scrollbar" title="Geser kanan/kiri untuk melihat seluruh kolom">
+              <div id="attendance-top-scrollbar-inner"></div>
+            </div>
+            <button type="button" id="btn-att-scroll-right" class="btn-table-scroll" onclick="scrollAdminAttendanceHorizontal(280)" title="Geser Tabel ke Kanan">Geser Kanan &#9654;</button>
+          </div>
+
+          <div class="table-responsive table-responsive-sticky-col" id="attendance-table-scroll-wrap">
             <table class="data-table" id="table-admin-attendance">
               <thead>
                 <tr>
+                  <th>Karyawan (NIP &amp; Nama)</th>
                   <th>ID Transaksi</th>
-                  <th>Tanggal & Shift</th>
-                  <th>Karyawan (NIP & Nama)</th>
-                  <th>Departemen & Sub</th>
+                  <th>Tanggal &amp; Shift</th>
+                  <th>Departemen &amp; Sub</th>
                   <th>Cabang</th>
                   <th>Jam Masuk</th>
                   <th>Jam Keluar</th>
@@ -6676,74 +7239,108 @@ body {
 
 
   <!-- MODAL: KAMERA SELFIE DENGAN FRAME SIKU & WATERMARK GPS (OPTIMAL UNTUK ANDROID APK & WEB) -->
-  <div id="modal-camera" class="modal-overlay">
+  <div id="modal-camera" class="modal-overlay modal-camera-flp">
     <div class="modal-card modal-camera-card">
-      <div class="modal-header">
-        <h3 id="camera-modal-title">Kamera Selfie Verifikasi Presensi</h3>
-        <button class="modal-close-btn" onclick="closeCameraModal()">&times;</button>
+      <div class="modal-header flp-header-orange">
+        <button type="button" class="flp-back-btn" onclick="closeCameraModal()" title="Kembali" aria-label="Kembali">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+        <h3 id="camera-modal-title">Absensi Masuk</h3>
+        <span class="flp-header-spacer" aria-hidden="true"></span>
       </div>
-      <div class="modal-body">
-        <!-- BAR KONTROL KAMERA DEPAN / BELAKANG -->
-        <div class="camera-mode-toolbar">
-          <span id="camera-facing-badge" class="camera-facing-badge">Kamera Depan (Selfie)</span>
-          <button type="button" id="btn-switch-camera" class="btn-switch-camera" onclick="switchCameraFacingMode()">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path></svg>
-            <span id="btn-switch-camera-text">Putar ke Belakang</span>
+      <div class="modal-body flp-sheet-body">
+        <div class="flp-section-label">Foto Selfie</div>
+
+        <div class="flp-photo-rules-card">
+          <div class="flp-rules-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width: 16px; height: 16px; flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>Persyaratan Foto</span>
+          </div>
+          <ol class="flp-rules-list">
+            <li>Wajah harus terlihat jelas.</li>
+            <li>Pastikan ambil foto diri anda sendiri (kamera live).</li>
+            <li>Pastikan pencahayaan cukup.</li>
+          </ol>
+        </div>
+
+        <div class="flp-camera-card">
+          <span id="camera-facing-badge" class="camera-facing-badge flp-facing-pill">Kamera Depan (Selfie)</span>
+          <button type="button" id="btn-switch-camera" class="flp-switch-circle-btn" onclick="switchCameraFacingMode()" title="Putar Kamera Depan/Belakang" aria-label="Putar Kamera Depan atau Belakang">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 19px; height: 19px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path></svg>
+            <span id="btn-switch-camera-text" class="flp-sr-only">Putar ke Belakang</span>
           </button>
+
+          <!-- 1. LIVE STREAM VIEWPORT (WAJIB KAMERA LIVE - ANTI GALERI) -->
+          <div class="camera-viewport-wrapper flp-camera-frame" id="camera-viewport-live">
+            <video id="camera-video" class="camera-mirrored" autoplay playsinline muted></video>
+            <canvas id="camera-canvas" style="display: none;"></canvas>
+
+            <div class="face-frame-overlay">
+              <div class="corner corner-tl"></div>
+              <div class="corner corner-tr"></div>
+              <div class="corner corner-bl"></div>
+              <div class="corner corner-br"></div>
+              <div class="face-guideline-circle"></div>
+            </div>
+
+            <div class="watermark-overlay-preview" id="watermark-live-preview">
+              <span id="wm-time">--:--:-- WIB</span> &bull; <span id="wm-gps">GPS: Memuat...</span>
+            </div>
+          </div>
+
+          <!-- 2. PRATINJAU HASIL FOTO YANG BARU SAJA DIAMBIL -->
+          <div id="camera-preview-captured-box" style="display: none; background: #0f172a; border-radius: 10px; overflow: hidden; width: 100%; max-width: 240px; margin: 0 auto; position: relative;">
+            <img id="camera-preview-captured-img" src="" alt="Foto Presensi" style="width: 100%; max-height: 280px; object-fit: contain; display: block; margin: 0 auto;">
+            <div style="position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.76rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.15);">
+              <span style="color: #4ade80; font-weight: 700;">Foto Siap Dikirim</span>
+              <button type="button" onclick="restartCameraFromPreview()" style="background: none; border: none; color: #fb923c; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; font-size: inherit;">Ulangi Foto</button>
+            </div>
+          </div>
+
+          <!-- 3. KARTU AKTIVASI ULANG KAMERA LIVE (GALERI DINONAKTIFKAN 100%) -->
+          <div id="camera-apk-fallback-card" class="camera-apk-guide-box" style="display: none; width: 100%;">
+            <div class="camera-apk-icon-circle" style="background: #fee2e2; color: #dc2626;">
+              <svg class="icon-svg-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </div>
+            <h4 style="margin: 8px 0 4px; color: #0f172a; font-size: 1rem;">Kamera Live Wajib Diaktifkan</h4>
+            <p id="camera-blocked-reason-text" style="margin: 0 0 14px; font-size: 0.82rem; color: #475569; line-height: 1.5;">
+              Pengambilan foto dari galeri / file HP dinonaktifkan demi keamanan presensi. Harap izinkan akses kamera pada browser HP Anda, lalu ketuk tombol di bawah.
+            </p>
+            <button type="button" class="btn-native-camera-trigger" onclick="retryLiveCameraStream()">
+              <svg class="icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path></svg>
+              <span>Aktifkan Ulang Kamera Live</span>
+            </button>
+          </div>
         </div>
 
-        <!-- 1. LIVE STREAM VIEWPORT (WAJIB KAMERA LIVE - ANTI GALERI) -->
-        <div class="camera-viewport-wrapper" id="camera-viewport-live">
-          <video id="camera-video" class="camera-mirrored" autoplay playsinline muted></video>
-          <canvas id="camera-canvas" style="display: none;"></canvas>
-          
-          <div class="face-frame-overlay">
-            <div class="corner corner-tl"></div>
-            <div class="corner corner-tr"></div>
-            <div class="corner corner-bl"></div>
-            <div class="corner corner-br"></div>
-            <div class="face-guideline-circle"></div>
+        <div class="flp-section-label" style="margin-top: 14px;">Koordinat Lokasi</div>
+        <div class="flp-location-card">
+          <div class="flp-location-row">
+            <div class="flp-location-pin">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="width: 22px; height: 22px;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </div>
+            <div class="flp-location-details">
+              <div class="flp-coord-line"><strong>Lat:</strong> <span id="cam-loc-lat">Membaca...</span></div>
+              <div class="flp-coord-line"><strong>Lng:</strong> <span id="cam-loc-lon">Membaca...</span></div>
+              <div class="flp-acc-line">Akurasi: <span id="cam-loc-acc">&plusmn;-- m</span></div>
+              <div id="cam-loc-branch-status" class="flp-loc-branch-line">Cabang Target: Memuat...</div>
+            </div>
           </div>
-
-          <div class="watermark-overlay-preview" id="watermark-live-preview">
-            <span id="wm-time">--:--:-- WIB</span> &bull; <span id="wm-gps">GPS: Memuat...</span>
-          </div>
-        </div>
-
-        <!-- 2. PRATINJAU HASIL FOTO YANG BARU SAJA DIAMBIL -->
-        <div id="camera-preview-captured-box" style="display: none; background: #0f172a; border-radius: 12px; overflow: hidden; margin-bottom: 12px; position: relative;">
-          <img id="camera-preview-captured-img" src="" alt="Foto Presensi" style="width: 100%; max-height: 320px; object-fit: contain; display: block; margin: 0 auto;">
-          <div style="position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.76rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.15);">
-            <span style="color: #4ade80; font-weight: 700;">Foto Siap Dikirim</span>
-            <button type="button" onclick="restartCameraFromPreview()" style="background: none; border: none; color: #38bdf8; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; font-size: inherit;">Ulangi Foto</button>
-          </div>
-        </div>
-
-        <!-- 3. KARTU AKTIVASI ULANG KAMERA LIVE (GALERI DINONAKTIFKAN 100%) -->
-        <div id="camera-apk-fallback-card" class="camera-apk-guide-box" style="display: none;">
-          <div class="camera-apk-icon-circle" style="background: #fee2e2; color: #dc2626;">
-            <svg class="icon-svg-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-          </div>
-          <h4 style="margin: 8px 0 4px; color: #0f172a; font-size: 1rem;">Kamera Live Wajib Diaktifkan</h4>
-          <p id="camera-blocked-reason-text" style="margin: 0 0 14px; font-size: 0.82rem; color: #475569; line-height: 1.5;">
-            Pengambilan foto dari galeri / file HP dinonaktifkan demi keamanan presensi. Harap izinkan akses kamera pada browser HP Anda, lalu ketuk tombol di bawah.
-          </p>
-          <button type="button" class="btn-native-camera-trigger" onclick="retryLiveCameraStream()">
-            <svg class="icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path></svg>
-            <span>Aktifkan Ulang Kamera Live</span>
+          <button type="button" id="btn-cam-refresh-gps" class="flp-btn-refresh-loc" onclick="requestAndroidGpsPermission(true)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 17px; height: 17px;"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
+            <span>Perbarui Lokasi</span>
           </button>
         </div>
 
         <div class="camera-status-note">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          <span id="camera-instruction-note">Posisikan wajah Anda tegak di dalam bingkai siku. Foto akan dibubuhi watermark GPS & waktu.</span>
+          <span id="camera-instruction-note">Ambil foto langsung melalui kamera live. Foto dibubuhi watermark GPS &amp; waktu server WIB.</span>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn-secondary" onclick="closeCameraModal()">Batal</button>
-        <button id="btn-capture-selfie" class="btn-capture" onclick="handleCaptureButtonClick()">
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
-          <span id="btn-capture-text">Ambil Foto</span>
+      <div class="modal-footer flp-footer-orange">
+        <button id="btn-capture-selfie" class="btn-capture flp-btn-submit-orange" onclick="handleCaptureButtonClick()">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+          <span id="btn-capture-text">Absen Masuk Sekarang</span>
         </button>
       </div>
     </div>
@@ -8808,6 +9405,7 @@ function requestAndroidGpsPermission(forcePrompt) {
         }
 
         updateGpsStatusBadge();
+        if (typeof updateCameraModalGpsUI === 'function') updateCameraModalGpsUI();
 
         if (forcePrompt) {
           showToast("Lokasi fisik HP berhasil terkunci riil: Lat " + pos.coords.latitude.toFixed(5) + ", Lon " + pos.coords.longitude.toFixed(5) + " (±" + Math.round(pos.coords.accuracy || 10) + "m)", "success");
@@ -8843,6 +9441,7 @@ function requestAndroidGpsPermission(forcePrompt) {
       if (forcePrompt) {
         showToast(errMsg, "warning");
       }
+      if (typeof updateCameraModalGpsUI === 'function') updateCameraModalGpsUI();
     },
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
   );
@@ -8866,6 +9465,7 @@ function watchUserLocation() {
           var banner = document.getElementById('gps-permission-banner');
           if (banner) banner.style.display = 'none';
           updateGpsStatusBadge();
+          if (typeof updateCameraModalGpsUI === 'function') updateCameraModalGpsUI();
         }
       },
       function(err) {
@@ -8956,6 +9556,54 @@ function updateGpsStatusBadge() {
   } else {
     badge.className = "gps-status-bar out-range";
     text.innerText = "Di Luar Radius: " + rawDist + "m dari " + userBranch.nama + " (Batas Max " + allowedRadius + "m)";
+  }
+  if (typeof updateCameraModalGpsUI === 'function') updateCameraModalGpsUI();
+}
+
+function updateCameraModalGpsUI() {
+  var elLat = document.getElementById('cam-loc-lat');
+  var elLon = document.getElementById('cam-loc-lon');
+  var elAcc = document.getElementById('cam-loc-acc');
+  var elBranch = document.getElementById('cam-loc-branch-status');
+  if (!elLat || !elLon || !elAcc || !elBranch) return;
+
+  var gps = appState.currentGps || {};
+  var rawLat = sanitizeCoordinate(gps.lat, 'lat');
+  var rawLon = sanitizeCoordinate(gps.lon, 'lon');
+  var accVal = Number(gps.accuracy || 0);
+
+  if (!rawLat || rawLat === 0 || !rawLon || rawLon === 0) {
+    elLat.innerText = 'Belum Terdeteksi';
+    elLon.innerText = 'Belum Terdeteksi';
+    elAcc.innerText = '±-- m';
+    elAcc.style.color = '#dc2626';
+    elBranch.innerHTML = '<span style="color:#dc2626; font-weight:700;">GPS HP belum aktif — ketuk "Perbarui Lokasi" di bawah.</span>';
+    return;
+  }
+
+  elLat.innerText = rawLat.toFixed(6);
+  elLon.innerText = rawLon.toFixed(6);
+  var accRound = Math.round(accVal);
+  elAcc.innerText = '±' + (accVal > 0 ? accVal.toFixed(1) : '0') + ' m';
+  elAcc.style.color = (accRound <= 30 ? '#059669' : (accRound <= 60 ? '#d97706' : '#dc2626'));
+
+  var userBranch = getUserBranchObject();
+  if (!userBranch || !userBranch.latitude) {
+    elBranch.innerHTML = '<span style="color:#0f766e; font-weight:700;">Cabang Target: Multi-Cabang</span>';
+    return;
+  }
+
+  var bLat = sanitizeCoordinate(userBranch.latitude, 'lat');
+  var bLon = sanitizeCoordinate(userBranch.longitude, 'lon');
+  var rawDist = calcHaversineMeters(rawLat, rawLon, bLat, bLon);
+  var maxRadius = parseInt(appState.settings.RADIUS_METER, 10) || 30;
+  var allowedRadius = Math.max(maxRadius, 100);
+  var effectiveDist = Math.max(0, rawDist - Math.round(accRound * 0.8));
+
+  if (effectiveDist <= allowedRadius) {
+    elBranch.innerHTML = '<span style="color:#059669; font-weight:700;">Radius Aman (' + rawDist + 'm / Max ' + allowedRadius + 'm) &bull; ' + userBranch.nama + '</span>';
+  } else {
+    elBranch.innerHTML = '<span style="color:#dc2626; font-weight:700;">Di Luar Radius (' + rawDist + 'm / Max ' + allowedRadius + 'm) &bull; ' + userBranch.nama + '</span>';
   }
 }
 
@@ -10714,7 +11362,17 @@ function openCameraModal(actionType) {
   if (liveViewport) liveViewport.style.display = 'block';
   if (blockedCard) blockedCard.style.display = 'none';
   if (previewBox) previewBox.style.display = 'none';
-  if (btnText) btnText.innerText = (actionType === 'Kunjungan') ? 'Ambil Foto Lokasi' : 'Ambil Foto';
+  if (btnText) {
+    if (actionType === 'Kunjungan') {
+      btnText.innerText = 'Ambil Foto Kunjungan Sekarang';
+    } else if (actionType === 'Pulang') {
+      btnText.innerText = 'Absen Keluar Sekarang';
+    } else {
+      btnText.innerText = 'Absen Masuk Sekarang';
+    }
+  }
+
+  updateCameraModalGpsUI();
 
   // Refresh lock GPS presisi tinggi saat modal kamera dibuka
   if (navigator.geolocation) {
@@ -10724,7 +11382,8 @@ function openCameraModal(actionType) {
         var cLon = sanitizeCoordinate(pos.coords.longitude, 'lon');
         var cAcc = pos.coords.accuracy || 10;
         appState.currentGps = { lat: cLat, lon: cLon, accuracy: cAcc };
-        updateGpsStatusBadge(cLat, cLon, cAcc);
+        updateGpsStatusBadge();
+        updateCameraModalGpsUI();
       }
     }, function(err) {
       console.warn("GPS refresh error on camera open:", err);
@@ -10732,10 +11391,10 @@ function openCameraModal(actionType) {
   }
 
   if (actionType === 'Kunjungan') {
-    title.innerText = 'Kamera Verifikasi Kunjungan Driver';
+    title.innerText = 'Kunjungan Driver';
     note.innerText = 'Gunakan kamera belakang untuk lokasi/toko atau putar ke depan untuk selfie. Watermark GPS & waktu server dibubuhkan otomatis.';
   } else {
-    title.innerText = (actionType === 'Masuk' ? 'Kamera Verifikasi Absen Masuk' : 'Kamera Verifikasi Absen Keluar');
+    title.innerText = (actionType === 'Masuk' ? 'Absensi Masuk' : 'Absensi Keluar');
     note.innerText = 'Ambil foto langsung melalui kamera live (depan/belakang). Pengambilan dari galeri dinonaktifkan.';
   }
 
@@ -11421,6 +12080,7 @@ function switchAdminTab(targetTabId, clickedTabEl) {
     if (isStale) loadAdminAttendance(1);
     appState.tabLoadedTime[targetTabId] = now;
     initLaporanPerKaryawan();
+    setTimeout(function() { if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar(); }, 60);
   }
   if (targetTabId === 'tab-data-karyawan') {
     if (isStale) loadMasterKaryawan(1);
@@ -11829,12 +12489,15 @@ function loadAdminAttendance(page) {
   callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, page, 15, dept, subdept, sortBy], function(res) {
     if (res && res.success) {
       appState.currentAttendanceList = res.data;
+      appState.adminCurrentPage = res.page || page || 1;
       var tbody = document.getElementById('tbody-admin-attendance');
       tbody.innerHTML = '';
       document.getElementById('pagination-info-text').innerText = 'Menampilkan ' + res.data.length + ' dari ' + res.total + ' data';
 
       if (res.data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada catatan presensi yang cocok.</td></tr>';
+        tbody.innerHTML = '<tr class="empty-table-row"><td colspan="11" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada catatan presensi yang cocok.</td></tr>';
+        renderPaginationControls(1, 0);
+        if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
         return;
       }
 
@@ -11891,9 +12554,9 @@ function loadAdminAttendance(page) {
         var actionHtml = '<div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">' + actionButtons.join('') + '</div>';
 
         tr.innerHTML = 
+          '<td><strong>' + cleanRowNama + '</strong><br><small style="color: #64748b;">' + cleanRowNip + '</small></td>' +
           '<td><code>' + row.id + '</code></td>' +
           '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small></td>' +
-          '<td><strong>' + cleanRowNama + '</strong><br><small style="color: #64748b;">' + cleanRowNip + '</small></td>' +
           '<td><span class="badge-dept">' + (row.departemen || 'Toko') + '</span><br><small style="color: #475569; font-weight:600;">' + (row.subDepartemen || 'Staff') + '</small></td>' +
           '<td>' + row.cabang + '</td>' +
           '<td>' + row.timestampMasuk.substring(11) + '</td>' +
@@ -11907,6 +12570,7 @@ function loadAdminAttendance(page) {
       }
 
       renderPaginationControls(res.page, res.totalPages);
+      if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
     }
   });
 }
@@ -12144,6 +12808,7 @@ function switchLaporanMode(mode) {
     }
     if (viewHarian) viewHarian.style.display = 'block';
     if (viewKaryawan) viewKaryawan.style.display = 'none';
+    setTimeout(function() { if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar(); }, 50);
   }
 }
 
@@ -12481,18 +13146,21 @@ function formatBranchCodeAndName(rawBranch, explicitDisplay, explicitName) {
 
 /**
  * Helper bersama anti-blank untuk ekspor PDF via html2pdf/html2canvas:
- * Merender elemen pada koordinat (0, 0) di balik layar dan memakai onclone
- * agar kanvas selalu memotret isi dokumen utuh tanpa terpotong top/left -9999px.
+ * Membiarkan cloneWrapper terlepas (detached) dengan lebar 100% agar ditangani
+ * langsung oleh .html2pdf__container (190mm/281mm) tanpa menyembunyikan overlay di onclone.
  */
 function renderCleanPdfFromElement(cloneWrapper, targetWidth, pdfFileName, orientation, marginArr, successMsg, fallbackFn) {
-  cloneWrapper.id = 'gata-pdf-capture-target';
-  cloneWrapper.style.position = 'fixed';
-  cloneWrapper.style.top = '0px';
-  cloneWrapper.style.left = '0px';
-  cloneWrapper.style.width = targetWidth + 'px';
-  cloneWrapper.style.zIndex = '-9999';
-  cloneWrapper.style.pointerEvents = 'none';
+  cloneWrapper.removeAttribute('id');
+  cloneWrapper.setAttribute('data-pdf-root', '1');
+  cloneWrapper.style.position = 'static';
+  cloneWrapper.style.top = 'auto';
+  cloneWrapper.style.left = 'auto';
+  cloneWrapper.style.width = '100%';
+  cloneWrapper.style.maxWidth = '100%';
   cloneWrapper.style.margin = '0';
+  cloneWrapper.style.boxSizing = 'border-box';
+  cloneWrapper.style.boxShadow = 'none';
+  cloneWrapper.style.pointerEvents = 'auto';
   cloneWrapper.style.opacity = '1';
   cloneWrapper.style.visibility = 'visible';
 
@@ -12503,14 +13171,12 @@ function renderCleanPdfFromElement(cloneWrapper, targetWidth, pdfFileName, orien
       if (im.src && im.src.indexOf('http') === 0) {
         im.setAttribute('crossorigin', 'anonymous');
       }
+      im.setAttribute('onerror', "this.style.display='none'");
       im.onerror = function() { this.style.display = 'none'; };
     }
   } catch (eImg) {}
 
-  document.body.appendChild(cloneWrapper);
-
   if (typeof html2pdf === 'undefined') {
-    if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
     if (typeof fallbackFn === 'function') fallbackFn();
     return;
   }
@@ -12524,39 +13190,30 @@ function renderCleanPdfFromElement(cloneWrapper, targetWidth, pdfFileName, orien
       useCORS: true,
       allowTaint: false,
       logging: false,
+      imageTimeout: 5000,
       scrollX: 0,
       scrollY: 0,
-      x: 0,
-      y: 0,
-      width: targetWidth,
-      windowWidth: targetWidth,
       backgroundColor: '#ffffff',
       onclone: function(clonedDoc) {
-        var clonedRoot = clonedDoc.getElementById('gata-pdf-capture-target');
-        if (!clonedRoot) return;
-        var bodyChildren = clonedDoc.body ? clonedDoc.body.children : [];
-        for (var cIdx = 0; cIdx < bodyChildren.length; cIdx++) {
-          if (bodyChildren[cIdx] !== clonedRoot) {
-            bodyChildren[cIdx].style.display = 'none';
-          }
+        var ov = clonedDoc.querySelector('.html2pdf__overlay');
+        if (ov) {
+          ov.style.opacity = '1';
+          ov.style.overflow = 'visible';
+          ov.style.bottom = 'auto';
+          ov.style.backgroundColor = '#ffffff';
+          ov.style.zIndex = '99999';
         }
-        if (clonedDoc.documentElement) {
-          clonedDoc.documentElement.style.overflow = 'visible';
-          clonedDoc.documentElement.style.height = 'auto';
+        var ct = clonedDoc.querySelector('.html2pdf__container');
+        if (ct) {
+          ct.style.opacity = '1';
+          ct.style.visibility = 'visible';
+          ct.style.backgroundColor = '#ffffff';
         }
-        if (clonedDoc.body) {
-          clonedDoc.body.style.margin = '0';
-          clonedDoc.body.style.padding = '0';
-          clonedDoc.body.style.background = '#ffffff';
-          clonedDoc.body.style.overflow = 'visible';
-          clonedDoc.body.style.height = 'auto';
+        var pdfRoot = clonedDoc.querySelector('[data-pdf-root="1"]');
+        if (pdfRoot) {
+          pdfRoot.style.opacity = '1';
+          pdfRoot.style.visibility = 'visible';
         }
-        clonedRoot.style.position = 'relative';
-        clonedRoot.style.top = '0px';
-        clonedRoot.style.left = '0px';
-        clonedRoot.style.zIndex = '1';
-        clonedRoot.style.opacity = '1';
-        clonedRoot.style.visibility = 'visible';
       }
     },
     jsPDF: { unit: 'mm', format: 'a4', orientation: orientation || 'portrait' },
@@ -12573,7 +13230,7 @@ function renderCleanPdfFromElement(cloneWrapper, targetWidth, pdfFileName, orien
       if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
       if (typeof fallbackFn === 'function') fallbackFn();
     });
-  }, 80);
+  }, 60);
 }
 
 function printEmployeeMonthlyReportPdf() {
@@ -12599,7 +13256,7 @@ function printEmployeeMonthlyReportPdf() {
   var targetWidth = rep.isAll ? 1080 : 780;
   var cloneWrapper = document.createElement('div');
   cloneWrapper.style.background = '#ffffff';
-  cloneWrapper.style.padding = '24px 28px';
+  cloneWrapper.style.padding = '8px 10px';
   cloneWrapper.style.boxSizing = 'border-box';
   cloneWrapper.style.fontFamily = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
   cloneWrapper.style.color = '#1e293b';
@@ -12616,7 +13273,7 @@ function printEmployeeMonthlyReportPdf() {
         '<span style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 3px 8px; border-radius: 4px;">Biru: Izin / Cuti</span>' +
         '<span style="background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; padding: 3px 8px; border-radius: 4px;">Ungu: Jam Lembur</span>' +
       '</div>' +
-      '<table style="width: 100%; border-collapse: collapse; font-size: 10px;">' +
+      '<table style="width: 100%; border-collapse: collapse; font-size: 9px; word-break: break-word;">' +
         '<thead>' +
           '<tr style="background: #0f766e; color: #ffffff;">' +
             '<th style="border: 1px solid #0d9488; padding: 6px; text-align: left;">NIP</th>' +
@@ -12648,7 +13305,7 @@ function printEmployeeMonthlyReportPdf() {
         '<td style="border: 1px solid #cbd5e1; padding: 5px; font-weight: 600;">' + itm.nip + '</td>' +
         '<td style="border: 1px solid #cbd5e1; padding: 5px; font-weight: 700; color: #0f172a;">' + itm.nama + '</td>' +
         '<td style="border: 1px solid #cbd5e1; padding: 5px;">' + itm.departemen + ' (' + (itm.subDepartemen || '-') + ')</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px;">' + matBranchText + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px; word-break: break-word; overflow-wrap: anywhere;">' + matBranchText + '</td>' +
         '<td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 700; background: #ecfdf5; color: #166534;">' + itm.totalMasuk + '</td>' +
         '<td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">' + (sc.Pagi || 0) + '</td>' +
         '<td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">' + (sc.Midle || 0) + '</td>' +
@@ -12718,19 +13375,19 @@ function printEmployeeMonthlyReportPdf() {
           '<span style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 2px 6px; border-radius: 4px;">Izin / Cuti</span>' +
         '</div>' +
       '</div>' +
-      '<table style="width: 100%; border-collapse: collapse; font-size: 9.5px;">' +
+      '<table style="width: 100%; border-collapse: collapse; font-size: 8.5px; word-break: break-word;">' +
         '<thead>' +
           '<tr style="background: #0f766e; color: #ffffff;">' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 4px; width: 24px; text-align: center;">No</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 5px; text-align: left;">Tanggal</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 5px; text-align: center;">Shift</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 4px; text-align: center;">Masuk</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 4px; text-align: center;">Pulang</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 4px; text-align: center;">Durasi</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 4px; text-align: center;">Lembur</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 5px; text-align: center;">Status</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 5px; text-align: left;">Cabang</th>' +
-            '<th style="border: 1px solid #0d9488; padding: 6px 5px; text-align: left;">Keterangan</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 3px; width: 22px; text-align: center;">No</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 4px; text-align: left;">Tanggal</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 4px; text-align: center;">Shift</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 3px; text-align: center;">Masuk</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 3px; text-align: center;">Pulang</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 3px; text-align: center;">Durasi</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 3px; text-align: center;">Lembur</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 4px; text-align: center;">Status</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 4px; text-align: left;">Cabang</th>' +
+            '<th style="border: 1px solid #0d9488; padding: 5px 4px; text-align: left;">Keterangan</th>' +
           '</tr>' +
         '</thead>' +
         '<tbody>';
@@ -12746,16 +13403,16 @@ function printEmployeeMonthlyReportPdf() {
       var dayBranchText = formatBranchCodeAndName(r.cabangId || r.cabang, r.cabang, r.cabangNama);
 
       contentHtml += '<tr style="background: #' + theme.bgHex + '; color: #' + theme.textHex + '; page-break-inside: avoid;">' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; ' + weightCss + '">' + (j + 1) + '</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px; font-weight: 700; white-space: nowrap;">' + dateWithDay + '</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;"><span style="background: #' + shTheme.bgHex + '; color: #' + shTheme.textHex + '; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-block;">' + (r.shift || '-') + '</span></td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; ' + weightCss + '">' + jamMasukShow + '</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; ' + weightCss + '">' + jamKeluarShow + '</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; font-weight: 700;">' + r.lamaJam + '</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; font-weight: 700; color: #' + (theme.category === 'LEMBUR' ? '5b21b6' : theme.textHex) + ';">' + r.jamLembur + '</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;"><span style="background: #' + theme.badgeBgHex + '; color: #' + theme.badgeTextHex + '; padding: 2px 6px; border-radius: 4px; font-weight: 700; display: inline-block;">' + (r.status || '-') + '</span></td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px; ' + weightCss + '">' + dayBranchText + '</td>' +
-        '<td style="border: 1px solid #cbd5e1; padding: 5px; ' + weightCss + '">' + (r.keterangan || '-') + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center; ' + weightCss + '">' + (j + 1) + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px; font-weight: 700; font-size: 8px; white-space: nowrap;">' + dateWithDay + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center;"><span style="background: #' + shTheme.bgHex + '; color: #' + shTheme.textHex + '; padding: 2px 5px; border-radius: 4px; font-weight: 700; display: inline-block;">' + (r.shift || '-') + '</span></td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center; ' + weightCss + '">' + jamMasukShow + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center; ' + weightCss + '">' + jamKeluarShow + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center; font-weight: 700;">' + r.lamaJam + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center; font-weight: 700; color: #' + (theme.category === 'LEMBUR' ? '5b21b6' : theme.textHex) + ';">' + r.jamLembur + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px 3px; text-align: center;"><span style="background: #' + theme.badgeBgHex + '; color: #' + theme.badgeTextHex + '; padding: 2px 5px; border-radius: 4px; font-weight: 700; display: inline-block;">' + (r.status || '-') + '</span></td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px; word-break: break-word; overflow-wrap: anywhere; ' + weightCss + '">' + dayBranchText + '</td>' +
+        '<td style="border: 1px solid #cbd5e1; padding: 4px; word-break: break-word; overflow-wrap: anywhere; ' + weightCss + '">' + (r.keterangan || '-') + '</td>' +
       '</tr>';
     }
     contentHtml += '</tbody></table>' +
@@ -14004,19 +14661,186 @@ function closeModalViewAttendanceLocation() {
   }
 }
 
-function renderPaginationControls(currentPage, totalPages) {
-  var bar = document.getElementById('pagination-attendance-controls');
+function renderSmartPagination(bar, currentPage, totalPages, onPageSelect) {
   if (!bar) return;
   bar.innerHTML = '';
-  if (totalPages <= 1) return;
+  if (!totalPages || totalPages <= 1) return;
 
-  for (var p = 1; p <= totalPages; p++) {
+  var cur = Math.max(1, Math.min(totalPages, parseInt(currentPage, 10) || 1));
+
+  var summary = document.createElement('span');
+  summary.className = 'pagination-summary-badge';
+  summary.innerText = 'Halaman ' + cur + ' dari ' + totalPages;
+  bar.appendChild(summary);
+
+  function addPageBtn(label, targetPage, isActive, isDisabled, extraClass) {
     var btn = document.createElement('button');
-    btn.className = 'pagination-btn ' + (p === currentPage ? 'active' : '');
-    btn.innerText = p;
-    btn.onclick = (function(pageNo) { return function() { loadAdminAttendance(pageNo); }; })(p);
+    btn.type = 'button';
+    btn.className = 'pagination-btn' + (isActive ? ' active' : '') + (extraClass ? (' ' + extraClass) : '');
+    btn.innerText = label;
+    btn.disabled = Boolean(isDisabled);
+    if (!isDisabled && !isActive && typeof onPageSelect === 'function') {
+      btn.onclick = (function(pNo) {
+        return function() { onPageSelect(pNo); };
+      })(targetPage);
+    }
     bar.appendChild(btn);
   }
+
+  function addEllipsis() {
+    var sp = document.createElement('span');
+    sp.className = 'pagination-ellipsis';
+    sp.innerText = '...';
+    bar.appendChild(sp);
+  }
+
+  addPageBtn('‹ Prev', cur - 1, false, cur <= 1, 'pagination-nav-btn');
+
+  var pagesToShow = [];
+  if (totalPages <= 7) {
+    for (var pAll = 1; pAll <= totalPages; pAll++) pagesToShow.push(pAll);
+  } else {
+    pagesToShow.push(1);
+    var winStart = Math.max(2, cur - 1);
+    var winEnd = Math.min(totalPages - 1, cur + 1);
+    if (cur <= 3) {
+      winStart = 2;
+      winEnd = 4;
+    } else if (cur >= totalPages - 2) {
+      winStart = totalPages - 3;
+      winEnd = totalPages - 1;
+    }
+    if (winStart > 2) pagesToShow.push('...');
+    for (var pWin = winStart; pWin <= winEnd; pWin++) pagesToShow.push(pWin);
+    if (winEnd < totalPages - 1) pagesToShow.push('...');
+    pagesToShow.push(totalPages);
+  }
+
+  for (var idx = 0; idx < pagesToShow.length; idx++) {
+    var item = pagesToShow[idx];
+    if (item === '...') {
+      addEllipsis();
+    } else {
+      addPageBtn(String(item), item, item === cur, false, '');
+    }
+  }
+
+  addPageBtn('Next ›', cur + 1, false, cur >= totalPages, 'pagination-nav-btn');
+
+  if (totalPages > 7) {
+    var jumpWrap = document.createElement('div');
+    jumpWrap.className = 'pagination-jump-wrap';
+    var inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '1';
+    inp.max = String(totalPages);
+    inp.placeholder = 'Hal...';
+    inp.className = 'pagination-jump-input';
+    inp.title = 'Masukkan nomor halaman (1 - ' + totalPages + ')';
+
+    var goBtn = document.createElement('button');
+    goBtn.type = 'button';
+    goBtn.className = 'pagination-btn';
+    goBtn.innerText = 'Buka';
+
+    function triggerJump() {
+      var val = parseInt(inp.value, 10);
+      if (isNaN(val)) return;
+      if (val < 1) val = 1;
+      if (val > totalPages) val = totalPages;
+      onPageSelect(val);
+    }
+    goBtn.onclick = triggerJump;
+    inp.onkeydown = function(ev) {
+      if (ev && ev.key === 'Enter') {
+        ev.preventDefault();
+        triggerJump();
+      }
+    };
+    jumpWrap.appendChild(inp);
+    jumpWrap.appendChild(goBtn);
+    bar.appendChild(jumpWrap);
+  }
+}
+
+function renderPaginationControls(currentPage, totalPages) {
+  var bar = document.getElementById('pagination-attendance-controls');
+  renderSmartPagination(bar, currentPage, totalPages, function(pageNo) {
+    loadAdminAttendance(pageNo);
+  });
+}
+
+function initAdminAttendanceTopScrollbar() {
+  var topTrack = document.getElementById('attendance-top-scrollbar');
+  var tableWrap = document.getElementById('attendance-table-scroll-wrap');
+  if (!topTrack || !tableWrap || topTrack.getAttribute('data-scroll-bound') === '1') return;
+
+  topTrack.setAttribute('data-scroll-bound', '1');
+  var syncing = false;
+
+  topTrack.addEventListener('scroll', function() {
+    if (syncing) return;
+    syncing = true;
+    tableWrap.scrollLeft = topTrack.scrollLeft;
+    updateAdminAttendanceScrollButtons();
+    setTimeout(function() { syncing = false; }, 16);
+  });
+
+  tableWrap.addEventListener('scroll', function() {
+    if (syncing) return;
+    syncing = true;
+    topTrack.scrollLeft = tableWrap.scrollLeft;
+    updateAdminAttendanceScrollButtons();
+    setTimeout(function() { syncing = false; }, 16);
+  });
+
+  window.addEventListener('resize', syncAdminAttendanceTopScrollbar);
+}
+
+function updateAdminAttendanceScrollButtons() {
+  var tableWrap = document.getElementById('attendance-table-scroll-wrap');
+  var btnLeft = document.getElementById('btn-att-scroll-left');
+  var btnRight = document.getElementById('btn-att-scroll-right');
+  if (!tableWrap || !btnLeft || !btnRight) return;
+
+  var maxScroll = Math.max(0, tableWrap.scrollWidth - tableWrap.clientWidth);
+  btnLeft.disabled = (maxScroll <= 2 || tableWrap.scrollLeft <= 2);
+  btnRight.disabled = (maxScroll <= 2 || tableWrap.scrollLeft >= maxScroll - 2);
+}
+
+function syncAdminAttendanceTopScrollbar() {
+  initAdminAttendanceTopScrollbar();
+  var table = document.getElementById('table-admin-attendance');
+  var topTrack = document.getElementById('attendance-top-scrollbar');
+  var topInner = document.getElementById('attendance-top-scrollbar-inner');
+  var tableWrap = document.getElementById('attendance-table-scroll-wrap');
+  var topBar = document.getElementById('attendance-table-top-controls');
+  if (!table || !topTrack || !topInner || !tableWrap) return;
+
+  var scrollW = table.scrollWidth || 0;
+  topInner.style.width = scrollW + 'px';
+  topTrack.scrollLeft = tableWrap.scrollLeft;
+
+  if (topBar) {
+    var needsScroll = (scrollW > tableWrap.clientWidth + 4);
+    topBar.style.display = needsScroll ? 'flex' : 'none';
+  }
+  updateAdminAttendanceScrollButtons();
+}
+
+function scrollAdminAttendanceHorizontal(deltaPx) {
+  var tableWrap = document.getElementById('attendance-table-scroll-wrap');
+  if (!tableWrap) return;
+  try {
+    if (typeof tableWrap.scrollBy === 'function') {
+      tableWrap.scrollBy({ left: deltaPx, behavior: 'smooth' });
+    } else {
+      tableWrap.scrollLeft += deltaPx;
+    }
+  } catch (eScr) {
+    tableWrap.scrollLeft += deltaPx;
+  }
+  setTimeout(updateAdminAttendanceScrollButtons, 280);
 }
 
 // ============================================================================
