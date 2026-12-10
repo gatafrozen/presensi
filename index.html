@@ -89,6 +89,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .icon-svg {
@@ -263,27 +264,30 @@ body {
 }
 
 .admin-sidebar {
-  width: 270px;
-  min-width: 270px;
+  width: 248px;
+  min-width: 248px;
   background: linear-gradient(180deg, #071f18 0%, #04140f 100%);
   border-radius: var(--radius-xl);
-  padding: 20px 14px;
+  padding: 12px 10px;
   box-shadow: 0 10px 30px rgba(4, 20, 15, 0.28);
   position: sticky;
-  top: 90px;
+  top: 76px;
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+  scrollbar-width: thin;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 6px;
   border: 1px solid rgba(16, 185, 129, 0.14);
 }
 
 .sidebar-brand-badge {
-  padding: 6px 12px 12px;
+  padding: 2px 8px 6px;
   border-bottom: 1px solid rgba(16, 185, 129, 0.12);
 }
 
 .sidebar-badge-tag {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--accent-green);
@@ -292,25 +296,25 @@ body {
 }
 
 .sidebar-admin-title {
-  font-size: 1.05rem;
+  font-size: 0.96rem;
   font-weight: 800;
   color: #ffffff;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .sidebar-nav-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 1px;
 }
 
 .sidebar-nav-label {
-  font-size: 0.66rem;
+  font-size: 0.61rem;
   font-weight: 800;
   color: #6ee7b7;
-  opacity: 0.75;
+  opacity: 0.78;
   letter-spacing: 0.08em;
-  padding: 6px 12px 4px;
+  padding: 3px 10px 2px;
   text-transform: uppercase;
 }
 
@@ -318,11 +322,11 @@ body {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 9px;
+  padding: 6.5px 10px;
   border-radius: var(--radius-md);
   color: #94a3b8;
-  font-size: 0.84rem;
+  font-size: 0.79rem;
   font-weight: 600;
   text-align: left;
   border: none;
@@ -335,8 +339,8 @@ body {
 
 .admin-sidebar .nav-tab svg {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
 }
 
 .admin-sidebar .nav-tab:hover {
@@ -1691,19 +1695,28 @@ body {
   background: #ffffff;
 }
 
-/* BATCH 58: KONTROL GESER ATAS & STICKY KOLOM NAMA (OPSI 1B) */
+/* BATCH 58 & 69: KONTROL GESER ATAS STICKY UNIVERSAL & STICKY KOLOM NAMA */
 .table-top-scroll-bar {
+  position: sticky;
+  top: var(--gata-sticky-top, 70px);
+  z-index: 25;
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
   padding: 6px 8px;
-  background: #f8fafc;
-  border: 1px solid var(--border-subtle);
+  background: rgba(248, 250, 252, 0.96);
+  backdrop-filter: blur(6px);
+  border: 1px solid #cbd5e1;
   border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.modal-body .table-top-scroll-bar {
+  top: 0;
 }
 
 .btn-table-scroll {
@@ -3155,8 +3168,11 @@ body {
     left: 0 !important;
     bottom: 0 !important;
     height: 100vh !important;
+    max-height: 100vh !important;
     width: 285px !important;
     max-width: 85vw !important;
+    padding: 20px 14px !important;
+    gap: 12px !important;
     z-index: 1050 !important;
     transform: translateX(-105%);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -15882,7 +15898,16 @@ function scrollAdminAttendanceHorizontal(deltaPx) {
 // ============================================================================
 // BATCH 61: UNIVERSAL TOP HORIZONTAL SCROLLBAR FOR ALL REPORT & DATA TABLES
 // ============================================================================
+function updateStickyHeaderOffset() {
+  var hdr = document.querySelector('.app-header');
+  var h = (hdr && hdr.offsetHeight > 0) ? hdr.offsetHeight : 70;
+  try {
+    document.documentElement.style.setProperty('--gata-sticky-top', (h + 2) + 'px');
+  } catch (e) {}
+}
+
 function initUniversalTopScrollbars() {
+  updateStickyHeaderOffset();
   var wrappers = document.querySelectorAll('.table-responsive.has-top-scrollbar');
   for (var i = 0; i < wrappers.length; i++) {
     attachTopScrollbarToWrapper(wrappers[i]);
@@ -15892,7 +15917,10 @@ function initUniversalTopScrollbars() {
     var resizeTimer = null;
     window.addEventListener('resize', function() {
       if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(syncAllTopScrollbars, 80);
+      resizeTimer = setTimeout(function() {
+        updateStickyHeaderOffset();
+        syncAllTopScrollbars();
+      }, 80);
     });
   }
   syncAllTopScrollbars();
@@ -16011,6 +16039,7 @@ function syncSingleTopScrollbar(wrap) {
 }
 
 function syncAllTopScrollbars() {
+  updateStickyHeaderOffset();
   if (typeof syncAdminAttendanceTopScrollbar === 'function') {
     syncAdminAttendanceTopScrollbar();
   }
