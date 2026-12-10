@@ -820,12 +820,16 @@ body {
   border-left: 6px solid var(--accent-orange);
   border-radius: var(--radius-lg);
   padding: 18px 24px;
-  display: flex;
+  display: none;
   align-items: center;
   gap: 16px;
   margin-bottom: 24px;
   box-shadow: var(--shadow-subtle);
   animation: pulseReminder 2.5s infinite;
+}
+
+.reminder-card.is-visible {
+  display: flex;
 }
 
 @keyframes pulseReminder {
@@ -1084,12 +1088,69 @@ body {
   justify-content: space-between;
   text-align: center;
   background: radial-gradient(circle at top, rgba(0, 191, 165, 0.05), transparent 70%), #ffffff;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.timer-card.is-idle {
+  background: radial-gradient(circle at top, rgba(15, 23, 42, 0.03), transparent 70%), #ffffff;
+}
+
+.timer-card.is-completed {
+  background: radial-gradient(circle at top, rgba(16, 185, 129, 0.08), transparent 70%), #ffffff;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.timer-card.is-holiday {
+  background: radial-gradient(circle at top, rgba(2, 132, 199, 0.08), transparent 70%), #ffffff;
+  border-color: rgba(2, 132, 199, 0.3);
 }
 
 .pulse-indicator-live {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(0, 191, 165, 0.1);
+}
+
+.pulse-indicator-live.is-muted {
+  background-color: #f1f5f9;
+}
+
+.pulse-indicator-live.is-muted .pulse-dot {
+  background-color: #94a3b8;
+  animation: none;
+}
+
+.pulse-indicator-live.is-muted .pulse-label {
+  color: #64748b;
+}
+
+.pulse-indicator-live.is-completed {
+  background-color: #dcfce7;
+}
+
+.pulse-indicator-live.is-completed .pulse-dot {
+  background-color: #059669;
+  animation: none;
+}
+
+.pulse-indicator-live.is-completed .pulse-label {
+  color: #047857;
+}
+
+.pulse-indicator-live.is-holiday {
+  background-color: #e0f2fe;
+}
+
+.pulse-indicator-live.is-holiday .pulse-dot {
+  background-color: #0284c7;
+  animation: none;
+}
+
+.pulse-indicator-live.is-holiday .pulse-label {
+  color: #0369a1;
 }
 
 .pulse-dot {
@@ -1111,8 +1172,24 @@ body {
   color: var(--primary-teal);
 }
 
+.timer-precheck-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+}
+
 .timer-display-area {
-  padding: 24px 10px;
+  padding: 20px 10px;
 }
 
 .digital-clock-counter {
@@ -1121,7 +1198,18 @@ body {
   font-variant-numeric: tabular-nums;
   color: #0f172a;
   letter-spacing: -0.04em;
-  line-height: 1;
+  line-height: 1.05;
+}
+
+.digital-clock-counter.is-duration-text {
+  font-size: 1.85rem;
+  letter-spacing: -0.02em;
+  color: #047857;
+  line-height: 1.2;
+}
+
+.timer-card.is-holiday .digital-clock-counter.is-duration-text {
+  color: #0284c7;
 }
 
 .timer-subtext {
@@ -3209,7 +3297,7 @@ body {
   }
 
   /* Reminder Card - 2 Row Grid Layout on Mobile (Anti Teks Terpotong) */
-  .reminder-card {
+  .reminder-card.is-visible {
     display: grid !important;
     grid-template-columns: auto 1fr;
     grid-template-areas:
@@ -3749,6 +3837,10 @@ body {
 
   .digital-clock-counter {
     font-size: 2.2rem;
+  }
+
+  .digital-clock-counter.is-duration-text {
+    font-size: 1.55rem;
   }
 
   .auth-card {
@@ -5596,7 +5688,7 @@ body {
     <section id="view-staff" class="staff-section" style="display: none;">
       
       <!-- Interactive Reminder Banner: Clock Out -->
-      <div id="banner-clock-out-reminder" class="reminder-card" style="display: none;">
+      <div id="banner-clock-out-reminder" class="reminder-card">
         <div class="reminder-icon">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         </div>
@@ -5698,15 +5790,18 @@ body {
 
       <!-- Live Real-Time Work Duration & Shift Selection Grid -->
       <div class="staff-work-grid">
-        <div class="card-glass timer-card">
+        <div class="card-glass timer-card is-idle" id="timer-card-root">
           <div class="card-header-clean">
-            <span class="card-tag">DURASI JAM KERJA HARI INI</span>
-            <div class="pulse-indicator-live">
+            <span class="card-tag" id="timer-card-title">PERSIAPAN ABSEN &amp; LOKASI GPS</span>
+            <div class="pulse-indicator-live is-muted" id="timer-pulse-badge">
               <span class="pulse-dot"></span>
-              <span class="pulse-label">LIVE TIMER</span>
+              <span class="pulse-label" id="timer-pulse-label">BELUM ABSEN</span>
             </div>
           </div>
-          <div class="timer-display-area">
+          <div class="timer-precheck-bar" id="timer-precheck-bar">
+            <span id="timer-precheck-text">Belum Absen Masuk Hari Ini</span>
+          </div>
+          <div class="timer-display-area" id="timer-display-area" style="display: none;">
             <div class="digital-clock-counter" id="live-work-timer">00:00:00</div>
             <div class="timer-subtext" id="timer-masuk-subtext">Belum Absen Masuk Hari Ini</div>
           </div>
@@ -9014,9 +9109,10 @@ function callBackend(funcName, args, callback) {
         callback({ success: false, message: "Gagal terhubung ke server Google Sheets (" + errMsg + "). Silakan coba lagi atau persempit rentang tanggal." });
         return;
       }
-      if (funcName === 'apiGetTodayAttendance' || funcName === 'apiLogin' || funcName === 'apiCheckIn' || funcName === 'apiCheckOut') {
+      if (funcName === 'apiGetTodayAttendance' || funcName === 'apiLogin' || funcName === 'apiCheckIn' || funcName === 'apiCheckOut' ||
+          funcName === 'apiSendPasswordResetOtp' || funcName === 'apiVerifyResetOtp' || funcName === 'apiResetPasswordWithOtp') {
         showToast("Koneksi ke server bermasalah (" + errMsg + "). Periksa sinyal internet Anda.", 'warning');
-        callback({ success: false, isNetworkError: true, message: errMsg });
+        callback({ success: false, isNetworkError: true, message: "Gagal menghubungi server (" + errMsg + "). Silakan periksa sinyal internet dan coba lagi." });
         return;
       }
       showToast("Koneksi API Cloud bermasalah (" + errMsg + "). Menggunakan cadangan lokal.", 'warning');
@@ -9738,6 +9834,9 @@ function updateGpsStatusBadge() {
     badge.className = "gps-status-bar out-range";
     text.innerText = "Di Luar Radius: " + rawDist + "m dari " + userBranch.nama + " (Batas Max " + allowedRadius + "m)";
   }
+  if (typeof prefetchReverseGeocode === 'function') {
+    prefetchReverseGeocode(appState.currentGps.lat, appState.currentGps.lon);
+  }
   if (typeof updateCameraModalGpsUI === 'function') updateCameraModalGpsUI();
 }
 
@@ -10405,6 +10504,8 @@ function renderStaffDashboard() {
   }
 
   switchStaffSubTab('presensi');
+  setClockOutReminderVisible(false);
+  setAdaptiveTimerCardPhase('is-idle', 'BELUM ABSEN', 'Memuat status kehadiran hari ini...');
   loadStaffTodayStatus();
   loadStaffHistoryTable();
   checkAndShowBroadcastPopup();
@@ -10862,15 +10963,88 @@ function parseAttendanceTimestampMs(tsStr) {
   return Date.parse(s.replace(/-/g, '/'));
 }
 
+function setClockOutReminderVisible(show) {
+  var reminderBanner = document.getElementById('banner-clock-out-reminder');
+  if (!reminderBanner) return;
+  if (show) {
+    reminderBanner.classList.add('is-visible');
+    reminderBanner.style.display = '';
+  } else {
+    reminderBanner.classList.remove('is-visible');
+    reminderBanner.style.display = 'none';
+  }
+}
+
+function formatMinutesDurationReadable(totalMin) {
+  var mVal = Math.max(0, parseInt(totalMin, 10) || 0);
+  var hrs = Math.floor(mVal / 60);
+  var mins = mVal % 60;
+  return hrs + ' Jam ' + mins + ' Menit';
+}
+
+function extractTimePartOnly(tsStr) {
+  if (!tsStr) return '-';
+  var parts = String(tsStr).trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return parts[1].substring(0, 5);
+  }
+  return String(tsStr);
+}
+
+function setAdaptiveTimerCardPhase(phase, badgeText, subtextHtml) {
+  var cardEl = document.getElementById('timer-card-root');
+  var titleEl = document.getElementById('timer-card-title');
+  var badgeEl = document.getElementById('timer-pulse-badge');
+  var labelEl = document.getElementById('timer-pulse-label');
+  var precheckBar = document.getElementById('timer-precheck-bar');
+  var precheckText = document.getElementById('timer-precheck-text');
+  var displayArea = document.getElementById('timer-display-area');
+  var timerSub = document.getElementById('timer-masuk-subtext');
+
+  if (cardEl) {
+    cardEl.classList.remove('is-idle', 'is-live', 'is-completed', 'is-holiday');
+    cardEl.classList.add(phase);
+  }
+
+  if (titleEl) {
+    if (phase === 'is-idle') {
+      titleEl.innerText = 'PERSIAPAN ABSEN & LOKASI GPS';
+    } else if (phase === 'is-holiday') {
+      titleEl.innerText = 'STATUS KEHADIRAN HARI INI';
+    } else {
+      titleEl.innerText = 'DURASI JAM KERJA HARI INI';
+    }
+  }
+
+  if (badgeEl) {
+    badgeEl.classList.remove('is-muted', 'is-completed', 'is-holiday');
+    if (phase === 'is-idle') badgeEl.classList.add('is-muted');
+    else if (phase === 'is-completed') badgeEl.classList.add('is-completed');
+    else if (phase === 'is-holiday') badgeEl.classList.add('is-holiday');
+  }
+  if (labelEl) {
+    labelEl.innerText = badgeText || 'LIVE TIMER';
+  }
+
+  if (phase === 'is-idle') {
+    if (displayArea) displayArea.style.display = 'none';
+    if (precheckBar) precheckBar.style.display = 'flex';
+    if (precheckText && subtextHtml !== undefined) precheckText.innerHTML = subtextHtml;
+  } else {
+    if (precheckBar) precheckBar.style.display = 'none';
+    if (displayArea) displayArea.style.display = 'block';
+    if (timerSub && subtextHtml !== undefined) timerSub.innerHTML = subtextHtml;
+  }
+}
+
 function applyTodayAttendanceStatusUI(res, isFromCache, isNetworkError) {
   if (!res) return;
   appState.todayAttendance = res;
-  var reminderBanner = document.getElementById('banner-clock-out-reminder');
-  var timerSub = document.getElementById('timer-masuk-subtext');
   var btnMasuk = document.getElementById('btn-absen-masuk');
   var btnKeluar = document.getElementById('btn-absen-keluar');
   var btnKet = document.getElementById('btn-absen-dengan-keterangan');
   var lblKet = document.getElementById('label-btn-absen-keterangan');
+  var timerEl = document.getElementById('live-work-timer');
 
   if (res.isKepalaToko) {
     var totalMin = res.totalMinutesToday || 0;
@@ -10888,41 +11062,85 @@ function applyTodayAttendanceStatusUI(res, isFromCache, isNetworkError) {
     : (isFromCache ? ' <span style="color:#64748b; font-size:0.75rem;">(Menyinkronkan...)</span>' : '');
 
   if (res.isLibur) {
-    if (reminderBanner) reminderBanner.style.display = 'none';
-    if (timerSub) {
-      timerSub.innerHTML = 'Status Hari Ini: <strong style="color: #0284c7;">🏖️ Hari Libur / Off Kerja</strong><br><span style="color: #64748b; font-size: 0.75rem;">' + (res.liburReason || 'Jadwal Libur Resmi') + '</span>' + offlineSuffix;
-    }
+    setClockOutReminderVisible(false);
     stopWorkTimer();
-    var timerEl = document.getElementById('live-work-timer');
-    if (timerEl) timerEl.innerText = "LIBUR";
+    if (timerEl) {
+      timerEl.classList.add('is-duration-text');
+      timerEl.innerText = "LIBUR";
+    }
+    setAdaptiveTimerCardPhase(
+      'is-holiday',
+      'HARI LIBUR',
+      'Status Hari Ini: <strong style="color: #0284c7;">🏖️ Hari Libur / Off Kerja</strong><br><span style="color: #64748b; font-size: 0.75rem;">' + (res.liburReason || 'Jadwal Libur Resmi') + '</span>' + offlineSuffix
+    );
     if (btnMasuk) btnMasuk.disabled = true;
     if (btnKeluar) btnKeluar.disabled = true;
     if (btnKet) { btnKet.disabled = true; btnKet.style.opacity = '0.5'; }
   } else if (res.isCurrentlyCheckedIn && res.activeRecord && res.activeRecord.timestampMasuk) {
-    if (reminderBanner) reminderBanner.style.display = 'flex';
-    if (timerSub) timerSub.innerHTML = "Sesi Masuk pada: <strong>" + res.activeRecord.timestampMasuk + "</strong>" + offlineSuffix;
+    setClockOutReminderVisible(true);
+    if (timerEl) {
+      timerEl.classList.remove('is-duration-text');
+    }
+    setAdaptiveTimerCardPhase(
+      'is-live',
+      'LIVE TIMER',
+      "Sesi Masuk pada: <strong>" + res.activeRecord.timestampMasuk + "</strong>" + offlineSuffix
+    );
     startWorkTimer(res.activeRecord.timestampMasuk);
     if (btnMasuk) btnMasuk.disabled = true;
     if (btnKeluar) btnKeluar.disabled = false;
     if (btnKet) { btnKet.disabled = false; btnKet.style.opacity = '1'; }
     if (lblKet) lblKet.innerText = 'Absen Keluar dengan Keterangan (Tugas Luar / GPS Nonaktif)';
   } else if (res.isCompleted) {
-    if (reminderBanner) reminderBanner.style.display = 'none';
-    if (timerSub) {
-      timerSub.innerHTML = 'Shift harian selesai (1x Masuk &amp; 1x Pulang).<br><span style="color: #00897b; font-weight: 700; display: inline-block; margin-top: 4px;">Ada tugas tambahan? Hubungi Admin Pusat / Super Admin untuk membuka kunci presensi Anda.</span>' + offlineSuffix;
-    }
+    setClockOutReminderVisible(false);
     stopWorkTimer();
-    var doneEl = document.getElementById('live-work-timer');
-    if (doneEl) doneEl.innerText = "SELESAI";
+    var recLama = (res.activeRecord && res.activeRecord.lamaJam && res.activeRecord.lamaJam !== '-')
+      ? res.activeRecord.lamaJam
+      : formatMinutesDurationReadable(res.totalMinutesToday || 0);
+    if (timerEl) {
+      timerEl.classList.add('is-duration-text');
+      timerEl.innerText = recLama;
+    }
+    var summaryLine = (res.activeRecord && res.activeRecord.timestampMasuk && res.activeRecord.timestampKeluar)
+      ? 'Masuk: <strong>' + extractTimePartOnly(res.activeRecord.timestampMasuk) + '</strong> &bull; Pulang: <strong>' + extractTimePartOnly(res.activeRecord.timestampKeluar) + '</strong>'
+      : 'Shift harian selesai (1x Masuk &amp; 1x Pulang).';
+    if (res.activeRecord && res.activeRecord.jamLembur && res.activeRecord.jamLembur !== '-' && res.activeRecord.jamLembur !== '0 Jam 0 Menit') {
+      summaryLine += '<br><span style="color: #b45309; font-weight: 700;">Lembur: ' + res.activeRecord.jamLembur + '</span>';
+    }
+    summaryLine += '<br><span style="color: #00897b; font-weight: 700; display: inline-block; margin-top: 4px;">Ada tugas tambahan? Hubungi Admin Pusat / Super Admin untuk membuka kunci presensi Anda.</span>' + offlineSuffix;
+    setAdaptiveTimerCardPhase('is-completed', 'SHIFT SELESAI', summaryLine);
     if (btnMasuk) btnMasuk.disabled = true;
     if (btnKeluar) btnKeluar.disabled = true;
     if (btnKet) { btnKet.disabled = true; btnKet.style.opacity = '0.5'; }
-  } else {
-    if (reminderBanner) reminderBanner.style.display = 'none';
-    if (timerSub) timerSub.innerHTML = (res.isKepalaToko ? "Siap mulai sesi kerja baru (Multi In/Out)" : "Belum Absen Masuk Hari Ini") + offlineSuffix;
+  } else if (res.isKepalaToko && res.hasCheckedInToday) {
+    setClockOutReminderVisible(false);
     stopWorkTimer();
-    var idleEl = document.getElementById('live-work-timer');
-    if (idleEl) idleEl.innerText = "00:00:00";
+    var ktDurText = formatMinutesDurationReadable(res.totalMinutesToday || 0);
+    if (timerEl) {
+      timerEl.classList.add('is-duration-text');
+      timerEl.innerText = ktDurText;
+    }
+    setAdaptiveTimerCardPhase(
+      'is-completed',
+      'SESI TERCATAT',
+      'Akumulasi hari ini tersimpan &bull; Siap mulai sesi baru (Multi In/Out)' + offlineSuffix
+    );
+    if (btnMasuk) btnMasuk.disabled = false;
+    if (btnKeluar) btnKeluar.disabled = true;
+    if (btnKet) { btnKet.disabled = false; btnKet.style.opacity = '1'; }
+    if (lblKet) lblKet.innerText = 'Absen Masuk dengan Keterangan (Tugas Luar / GPS Nonaktif)';
+  } else {
+    setClockOutReminderVisible(false);
+    stopWorkTimer();
+    if (timerEl) {
+      timerEl.classList.remove('is-duration-text');
+      timerEl.innerText = "00:00:00";
+    }
+    setAdaptiveTimerCardPhase(
+      'is-idle',
+      'BELUM ABSEN',
+      (res.isKepalaToko ? "Siap mulai sesi kerja baru (Multi In/Out)" : "Belum Absen Masuk Hari Ini") + offlineSuffix
+    );
     if (btnMasuk) btnMasuk.disabled = false;
     if (btnKeluar) btnKeluar.disabled = true;
     if (btnKet) { btnKet.disabled = false; btnKet.style.opacity = '1'; }
@@ -10945,10 +11163,11 @@ function loadStaffTodayStatus() {
     } else if (cachedToday) {
       applyTodayAttendanceStatusUI(cachedToday, true, true);
     } else {
-      var timerSub = document.getElementById('timer-masuk-subtext');
-      if (timerSub) {
-        timerSub.innerHTML = '<span style="color:#b45309;">Gagal memuat status hari ini (sinyal lemah).</span> <button type="button" class="btn-retry-inline" onclick="loadStaffTodayStatus()">Coba Lagi</button>';
-      }
+      setAdaptiveTimerCardPhase(
+        'is-idle',
+        'BELUM ABSEN',
+        '<span style="color:#b45309;">Gagal memuat status hari ini (sinyal lemah).</span> <button type="button" class="btn-retry-inline" onclick="loadStaffTodayStatus()">Coba Lagi</button>'
+      );
     }
   });
 }
@@ -12175,40 +12394,339 @@ function processAttendancePhotoCaptured(base64Data) {
   }
 }
 
-function drawPhotoWatermark(ctx, width, height) {
-  var bannerH = 84;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-  ctx.fillRect(0, height - bannerH, width, bannerH);
+function formatTimemarkIndonesianDate(dateObj) {
+  var baseMs = dateObj ? dateObj.getTime() : getVerifiedServerNow().getTime();
+  var w = new Date(baseMs + (7 * 60 * 60 * 1000));
+  var hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var hh = ('0' + w.getUTCHours()).slice(-2);
+  var min = ('0' + w.getUTCMinutes()).slice(-2);
+  var dayName = hariList[w.getUTCDay()] || 'Hari';
+  var dayNum = w.getUTCDate();
+  var monthName = bulanList[w.getUTCMonth()] || '';
+  var yearNum = w.getUTCFullYear();
+  return {
+    hmStr: hh + ':' + min,
+    dateFullStr: dayName + ', ' + dayNum + ' ' + monthName + ' ' + yearNum
+  };
+}
 
-  // Ambil data penugasan cabang/toko karyawan
+function latLonToMgrsDisplay(lat, lon) {
+  var latNum = Number(lat);
+  var lonNum = Number(lon);
+  if (isNaN(latNum) || isNaN(lonNum) || (latNum === 0 && lonNum === 0)) return '';
+
+  // Konversi WGS84 ke koordinat UTM (format tampilan zona/band + easting + northing seperti Timemark)
+  var deg2rad = Math.PI / 180;
+  var a = 6378137.0;
+  var eccSquared = 0.00669437999014;
+  var k0 = 0.9996;
+  var eccPrimeSquared = eccSquared / (1 - eccSquared);
+
+  var longTemp = (lonNum + 180) - Math.floor((lonNum + 180) / 360) * 360 - 180;
+  var latRad = latNum * deg2rad;
+  var longRad = longTemp * deg2rad;
+  var zoneNumber = Math.floor((longTemp + 180) / 6) + 1;
+  var longOrigin = (zoneNumber - 1) * 6 - 180 + 3;
+  var longOriginRad = longOrigin * deg2rad;
+
+  var bands = 'CDEFGHJKLMNPQRSTUVWX';
+  var bandIdx = Math.floor((latNum + 80) / 8);
+  if (bandIdx < 0) bandIdx = 0;
+  if (bandIdx >= bands.length) bandIdx = bands.length - 1;
+  var bandLetter = bands.charAt(bandIdx);
+
+  var N = a / Math.sqrt(1 - eccSquared * Math.sin(latRad) * Math.sin(latRad));
+  var T = Math.tan(latRad) * Math.tan(latRad);
+  var C = eccPrimeSquared * Math.cos(latRad) * Math.cos(latRad);
+  var A = Math.cos(latRad) * (longRad - longOriginRad);
+
+  var M = a * (
+    (1 - eccSquared / 4 - 3 * eccSquared * eccSquared / 64 - 5 * Math.pow(eccSquared, 3) / 256) * latRad -
+    (3 * eccSquared / 8 + 3 * eccSquared * eccSquared / 32 + 45 * Math.pow(eccSquared, 3) / 1024) * Math.sin(2 * latRad) +
+    (15 * eccSquared * eccSquared / 256 + 45 * Math.pow(eccSquared, 3) / 1024) * Math.sin(4 * latRad) -
+    (35 * Math.pow(eccSquared, 3) / 3072) * Math.sin(6 * latRad)
+  );
+
+  var utmEasting = k0 * N * (
+    A + (1 - T + C) * Math.pow(A, 3) / 6 +
+    (5 - 18 * T + T * T + 72 * C - 58 * eccPrimeSquared) * Math.pow(A, 5) / 120
+  ) + 500000.0;
+
+  var utmNorthing = k0 * (
+    M + N * Math.tan(latRad) * (
+      A * A / 2 +
+      (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24 +
+      (61 - 58 * T + T * T + 600 * C - 330 * eccPrimeSquared) * Math.pow(A, 6) / 720
+    )
+  );
+  if (latNum < 0) utmNorthing += 10000000.0;
+
+  return zoneNumber + bandLetter + ' ' + Math.round(utmEasting) + ' ' + Math.round(utmNorthing);
+}
+
+function generatePhotoVerifyCode(serverNowMs) {
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var tPart = Math.abs(Math.floor(serverNowMs / 1000)).toString(36).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var code = 'GT' + tPart.slice(-6);
+  while (code.length < 14) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code.substring(0, 14);
+}
+
+function prefetchReverseGeocode(lat, lon) {
+  var latNum = Number(lat);
+  var lonNum = Number(lon);
+  if (isNaN(latNum) || isNaN(lonNum) || (latNum === 0 && lonNum === 0)) return;
+
+  var latKey = latNum.toFixed(4);
+  var lonKey = lonNum.toFixed(4);
+  var coordKey = latKey + ',' + lonKey;
+  if (!appState.geocodedLocation) {
+    appState.geocodedLocation = { coordKey: '', address: '', pendingKey: '' };
+  }
+  if (appState.geocodedLocation.coordKey === coordKey && appState.geocodedLocation.address) return;
+  if (appState.geocodedLocation.pendingKey === coordKey) return;
+
+  appState.geocodedLocation.pendingKey = coordKey;
+  callBackend('apiReverseGeocode', [latNum, lonNum], function(res) {
+    if (appState.geocodedLocation && appState.geocodedLocation.pendingKey === coordKey) {
+      appState.geocodedLocation.pendingKey = '';
+    }
+    if (res && res.success && res.address) {
+      appState.geocodedLocation = {
+        coordKey: coordKey,
+        address: String(res.address).trim(),
+        pendingKey: ''
+      };
+    }
+  });
+}
+
+function wrapCanvasTextLines(ctx, text, maxWidth, maxLines) {
+  var raw = String(text || '').trim();
+  if (!raw) return [];
+  var words = raw.split(/\s+/);
+  var lines = [];
+  var currentLine = '';
+
+  for (var i = 0; i < words.length; i++) {
+    var testLine = currentLine ? (currentLine + ' ' + words[i]) : words[i];
+    if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+      lines.push(currentLine);
+      currentLine = words[i];
+      if (maxLines && lines.length >= maxLines) {
+        currentLine = '';
+        break;
+      }
+    } else {
+      currentLine = testLine;
+    }
+  }
+  if (currentLine && (!maxLines || lines.length < maxLines)) {
+    lines.push(currentLine);
+  }
+  if (maxLines && lines.length === maxLines && words.length > 0) {
+    var lastIdx = lines.length - 1;
+    while (ctx.measureText(lines[lastIdx] + '...').width > maxWidth && lines[lastIdx].length > 8) {
+      lines[lastIdx] = lines[lastIdx].slice(0, -1).trim();
+    }
+  }
+  return lines;
+}
+
+function drawTimemarkShieldIcon(ctx, x, y, size) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x + size / 2, y);
+  ctx.lineTo(x + size, y + size * 0.22);
+  ctx.lineTo(x + size, y + size * 0.56);
+  ctx.quadraticCurveTo(x + size, y + size * 0.88, x + size / 2, y + size);
+  ctx.quadraticCurveTo(x, y + size * 0.88, x, y + size * 0.56);
+  ctx.lineTo(x, y + size * 0.22);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x + size * 0.28, y + size * 0.52);
+  ctx.lineTo(x + size * 0.45, y + size * 0.68);
+  ctx.lineTo(x + size * 0.74, y + size * 0.36);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  var radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function drawPhotoWatermark(ctx, width, height) {
   var branchObj = getUserBranchObject();
   var assignedBranch = (appState.currentUser && appState.currentUser.cabang) ? appState.currentUser.cabang : (branchObj ? branchObj.nama : 'Pusat');
   var branchName = branchObj ? branchObj.nama : assignedBranch;
+  var branchAddr = (branchObj && branchObj.alamat) ? String(branchObj.alamat).trim() : '';
   var userNama = cleanDisplayText((appState.currentUser && appState.currentUser.nama) ? appState.currentUser.nama : 'Karyawan');
   var userNip = cleanDisplayNip((appState.currentUser && appState.currentUser.nip) ? appState.currentUser.nip : '-');
-  var userSubdept = (appState.currentUser && appState.currentUser.subDepartemen) ? appState.currentUser.subDepartemen : 'Staff';
 
-  // Format Waktu Resmi Terverifikasi Server (WIB UTC+7)
-  var timeStr = formatWibClockParts(getVerifiedServerNow()).fullStr;
+  var serverNow = getVerifiedServerNow();
+  var tmDate = formatTimemarkIndonesianDate(serverNow);
+  var photoCode = generatePhotoVerifyCode(serverNow.getTime());
 
-  // Baris 1: Identitas Karyawan (Putih)
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 13px sans-serif";
-  ctx.fillText("👤 " + userNama + " (" + userNip + ") • " + userSubdept, 14, height - 60);
+  var hasGps = Boolean(appState.currentGps && typeof appState.currentGps.lat === 'number' && appState.currentGps.lat !== 0 && appState.currentGps.lon !== 0);
+  var mgrsStr = hasGps ? latLonToMgrsDisplay(appState.currentGps.lat, appState.currentGps.lon) : '';
+  var accVal = (hasGps && appState.currentGps.accuracy) ? Math.round(appState.currentGps.accuracy) : 0;
 
-  // Baris 2: Nama Toko / Cabang Penugasan (Gold/Kuning Terang #fbbf24)
-  ctx.fillStyle = "#fbbf24";
-  ctx.font = "bold 13px sans-serif";
-  ctx.fillText("🏢 Toko: " + branchName, 14, height - 37);
+  var geoAddr = (appState.geocodedLocation && appState.geocodedLocation.address) ? appState.geocodedLocation.address : '';
+  var displayAddress = '';
+  if (hasGps && geoAddr) {
+    displayAddress = geoAddr;
+  } else if (hasGps && branchAddr) {
+    displayAddress = branchAddr;
+  } else if (hasGps) {
+    displayAddress = 'Area ' + branchName + ' (Lat ' + appState.currentGps.lat.toFixed(5) + ', Lon ' + appState.currentGps.lon.toFixed(5) + ')';
+  } else {
+    displayAddress = 'GPS Perangkat Nonaktif • Lokasi Target: ' + (branchAddr || branchName);
+  }
 
-  // Baris 3: Timemark & Koordinat GPS Presisi (Hijau Emerald #34d399)
-  ctx.fillStyle = "#34d399";
-  ctx.font = "12px sans-serif";
-  var hasGps = Boolean(appState.currentGps && appState.currentGps.lat && appState.currentGps.lat !== 0);
-  var latStr = hasGps ? appState.currentGps.lat.toFixed(6) : 'Nonaktif';
-  var lonStr = hasGps ? appState.currentGps.lon.toFixed(6) : '0';
-  var accStr = (hasGps && appState.currentGps.accuracy) ? Math.round(appState.currentGps.accuracy) : '--';
-  ctx.fillText("🕒 " + timeStr + " • GPS: " + latStr + ", " + lonStr + " (±" + accStr + "m)", 14, height - 15);
+  // 1. Gradasi lembut bawah untuk memastikan seluruh teks putih terbaca tajam
+  var gradH = 195;
+  var grad = ctx.createLinearGradient(0, height - gradH, 0, height);
+  grad.addColorStop(0, 'rgba(15, 23, 42, 0)');
+  grad.addColorStop(0.35, 'rgba(15, 23, 42, 0.45)');
+  grad.addColorStop(1, 'rgba(15, 23, 42, 0.82)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, height - gradH, width, gradH);
+
+  // 2. Pojok Kanan Atas: Branding GATA PRESENSI + Foto 100% akurat
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 1;
+  ctx.textAlign = 'right';
+  ctx.font = '800 16px sans-serif';
+  var presensiW = ctx.measureText('PRESENSI').width;
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText('PRESENSI', width - 16, 26);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('GATA ', width - 16 - presensiW, 26);
+
+  ctx.font = '600 10.5px sans-serif';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.fillText('Foto 100% akurat', width - 16, 40);
+  ctx.restore();
+
+  // 3. Siapkan pembungkus alamat & posisi vertikal (bottom-up agar presisi dan anti-potong)
+  var padLeft = 16;
+  var textX = padLeft + 11;
+  var maxAddrWidth = width - textX - 44;
+
+  ctx.font = '500 12px sans-serif';
+  var addrLines = wrapCanvasTextLines(ctx, displayAddress, maxAddrWidth, 3);
+  var lineHAddr = 15;
+
+  var yVerify = height - 14;
+  var yDivider = yVerify - 16;
+  var yIdentity = yDivider - 10;
+  var yCoord = yIdentity - 16;
+  var yAddrBottom = yCoord - 18;
+  var yAddrTop = yAddrBottom - Math.max(0, addrLines.length - 1) * lineHAddr;
+  var yDate = yAddrTop - 19;
+  var timeBoxH = 30;
+  var yTimeBox = yDate - timeBoxH - 18;
+
+  // 4. Garis Vertikal Aksen Kuning Emas Timemark di Sisi Kiri (dari Tanggal s.d. Identitas)
+  ctx.save();
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(padLeft, yDate - 11, 3, (yIdentity - (yDate - 11)) + 3);
+  ctx.restore();
+
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 1;
+
+  // 5. Kotak Putih Jam Server WIB (misal 10:14)
+  ctx.font = '800 22px sans-serif';
+  var hmWidth = ctx.measureText(tmDate.hmStr).width;
+  var boxW = Math.round(hmWidth + 22);
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = '#ffffff';
+  drawRoundedRectPath(ctx, padLeft, yTimeBox, boxW, timeBoxH, 5);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#1e3a8a';
+  ctx.font = '800 21px sans-serif';
+  ctx.fillText(tmDate.hmStr, padLeft + 11, yTimeBox + 22.5);
+  ctx.restore();
+
+  // 6. Hari & Tanggal Indonesia (misal Kamis, 10 Desember 2026)
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 13.5px sans-serif';
+  ctx.fillText(tmDate.dateFullStr, textX, yDate);
+
+  // 7. Alamat Jalan Lengkap (Multi-baris)
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '500 12px sans-serif';
+  for (var aIdx = 0; aIdx < addrLines.length; aIdx++) {
+    ctx.fillText(addrLines[aIdx], textX, yAddrTop + (aIdx * lineHAddr));
+  }
+
+  // 8. Koordinat Peta UTM/MGRS (seperti 49M 611272 9219428)
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '600 11.5px sans-serif';
+  var coordLine = mgrsStr ? (mgrsStr + (accVal > 0 ? '  (±' + accVal + 'm)' : '')) : 'Koordinat GPS Nonaktif';
+  ctx.fillText(coordLine, textX, yCoord);
+
+  // 9. Opsi 2: Identitas Karyawan & Cabang / Toko GATA
+  ctx.fillStyle = '#fde68a';
+  ctx.font = '700 11.5px sans-serif';
+  ctx.fillText(userNama + ' (' + userNip + ') • ' + branchName, textX, yIdentity);
+
+  // 10. Garis Pemisah Tipis + Perisai + Kode Foto Unik di Bawah
+  ctx.save();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+  ctx.fillRect(padLeft, yDivider, Math.min(310, width - padLeft - 42), 1);
+  ctx.restore();
+
+  drawTimemarkShieldIcon(ctx, padLeft, yVerify - 10, 12);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.font = '600 11px sans-serif';
+  ctx.fillText('Kode Foto: ' + photoCode, padLeft + 17, yVerify);
+  ctx.restore();
+
+  // 11. Teks Vertikal di Tepi Kanan Foto (seperti Timemark Verified)
+  ctx.save();
+  ctx.translate(width - 10, height / 2 + 40);
+  ctx.rotate(-Math.PI / 2);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+  ctx.shadowBlur = 3;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.font = '600 9.5px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(photoCode + '   GATA Presensi Verified', 0, 0);
+  ctx.restore();
 }
 
 function submitAttendanceRecord(photoBase64) {
@@ -16777,13 +17295,19 @@ function confirmSubmitAbsenLibur() {
     if (res && res.success) {
       showToast(res.message || "Absensi Hari Libur berhasil dicatat!", "success");
       playSuccessChime();
+      setClockOutReminderVisible(false);
+      stopWorkTimer();
 
-      var timerSub = document.getElementById('timer-masuk-subtext');
-      if (timerSub) {
-        timerSub.innerHTML = 'Status Hari Ini: <strong style="color: #0284c7;">🏖️ Hari Libur / Off Kerja</strong><br><span style="color: #64748b; font-size: 0.75rem;">' + alasan + '</span>';
-      }
       var timerClock = document.getElementById('live-work-timer');
-      if (timerClock) timerClock.innerText = "LIBUR";
+      if (timerClock) {
+        timerClock.classList.add('is-duration-text');
+        timerClock.innerText = "LIBUR";
+      }
+      setAdaptiveTimerCardPhase(
+        'is-holiday',
+        'HARI LIBUR',
+        'Status Hari Ini: <strong style="color: #0284c7;">🏖️ Hari Libur / Off Kerja</strong><br><span style="color: #64748b; font-size: 0.75rem;">' + alasan + '</span>'
+      );
 
       var btnMasuk = document.getElementById('btn-absen-masuk');
       var btnKeluar = document.getElementById('btn-absen-keluar');
@@ -19291,6 +19815,16 @@ function simulateLocalBackend(funcName, args, callback) {
       callback({
         success: true,
         message: "Kata sandi baru berhasil disimpan! Silakan masuk menggunakan NIP dan sandi baru Anda."
+      });
+    } else if (funcName === 'apiReverseGeocode') {
+      var mockBranch = (typeof getUserBranchObject === 'function') ? getUserBranchObject() : null;
+      var mockAddr = (mockBranch && mockBranch.alamat)
+        ? String(mockBranch.alamat)
+        : 'Jl. Ahmad Yani, Rengel, Kec. Rengel, Kabupaten Tuban, Jawa Timur 62371';
+      callback({
+        success: true,
+        address: mockAddr,
+        cached: false
       });
     } else if (funcName === 'apiGetTodayAttendance') {
       var rawTargetNip = args[0] || (appState.currentUser ? appState.currentUser.nip : '');
