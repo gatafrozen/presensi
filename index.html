@@ -5810,30 +5810,30 @@ body {
         </div>
       </div>
 
-      <!-- WIDGET KHUSUS DRIVER: PRESENSI KUNJUNGAN AGEN & CABANG (MULTI-VISIT) -->
+      <!-- WIDGET MULTI-VISIT: PRESENSI KUNJUNGAN TOKO / AGEN (DRIVER & KEPALA TOKO) -->
       <div id="driver-visit-card" class="card-glass driver-module-card" style="display: none;">
         <div class="card-header-flex">
           <div>
-            <span class="card-tag">MODUL KHUSUS DRIVER (MULTI-VISIT)</span>
-            <h3>Presensi Kunjungan Agen / Toko Cabang</h3>
-            <p class="section-subtitle">Catat kunjungan drop barang berkali-kali sepanjang hari dengan foto geotag GPS.</p>
+            <span class="card-tag" id="visit-card-tag">MODUL KHUSUS DRIVER (MULTI-VISIT)</span>
+            <h3 id="visit-card-title">Presensi Kunjungan Agen / Toko Cabang</h3>
+            <p class="section-subtitle" id="visit-card-subtitle">Catat kunjungan drop barang berkali-kali sepanjang hari dengan foto geotag GPS.</p>
           </div>
           <button class="btn-primary" onclick="openModalKunjunganDriver()">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>+ Catat Kunjungan Baru</span>
+            <span id="btn-open-visit-modal-label">+ Catat Kunjungan Baru</span>
           </button>
         </div>
 
-        <!-- Tabel Riwayat Kunjungan Driver Hari Ini -->
+        <!-- Tabel Riwayat Kunjungan Hari Ini -->
         <div class="table-responsive has-top-scrollbar">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Waktu</th>
                 <th>Tipe Tujuan</th>
-                <th>Nama Agen / Toko</th>
+                <th id="visit-col-tujuan">Nama Agen / Toko</th>
                 <th>Alamat / Keterangan</th>
-                <th>Foto & Lokasi GPS</th>
+                <th>Foto &amp; Lokasi GPS</th>
               </tr>
             </thead>
             <tbody id="tbody-driver-visits">
@@ -7483,20 +7483,31 @@ body {
   <div id="modal-kunjungan-driver" class="modal-overlay">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Catat Kunjungan Agen / Toko Cabang</h3>
+        <h3 id="modal-visit-title">Catat Kunjungan Agen / Toko Cabang</h3>
         <button class="modal-close-btn" onclick="closeModalKunjunganDriver()">&times;</button>
       </div>
       <form id="form-kunjungan-driver" onsubmit="handleKunjunganDriverSubmit(event)">
         <div class="modal-body">
-          <div class="form-group">
-            <label for="knj-tipe">Tipe Tujuan Kunjungan</label>
-            <select id="knj-tipe" class="form-control" required>
-              <option value="Agen Eksternal">Agen Eksternal / Mitra Grosir</option>
-              <option value="Toko Cabang">Toko Cabang Internal</option>
-            </select>
+          <div id="knj-gps-detected-box" style="display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; font-size: 0.8rem; color: #065f46; line-height: 1.45;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <span id="knj-gps-detected-text">📍 Mendeteksi toko terdekat via GPS...</span>
+              <button type="button" onclick="requestAndroidGpsPermission(true)" style="background: #ffffff; color: #047857; border: 1px solid #6ee7b7; border-radius: 7px; padding: 4px 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">Perbarui GPS</button>
+            </div>
           </div>
           <div class="form-group">
-            <label for="knj-nama-agen">Nama Agen / Toko Cabang</label>
+            <label for="knj-tipe">Tipe Tujuan Kunjungan</label>
+            <select id="knj-tipe" class="form-control" onchange="handleVisitTipeChange()" required>
+              <option value="Toko Cabang">Toko Cabang Internal (Auto-GPS)</option>
+              <option value="Agen Eksternal">Agen Eksternal / Mitra Grosir</option>
+              <option value="Lainnya / Eksternal">Lainnya / Lokasi Eksternal</option>
+            </select>
+          </div>
+          <div class="form-group" id="knj-branch-picker-wrap" style="display: none;">
+            <label for="knj-branch-picker">Pilih Cabang Toko (Terdeteksi Otomatis via GPS)</label>
+            <select id="knj-branch-picker" class="form-control" onchange="handleVisitBranchPickerChange()"></select>
+          </div>
+          <div class="form-group">
+            <label for="knj-nama-agen" id="knj-nama-label">Nama Agen / Toko Cabang</label>
             <input type="text" id="knj-nama-agen" class="form-control" placeholder="Contoh: Toko Sembako Makmur atau Cabang Barat" required>
           </div>
           <div class="form-group">
@@ -7504,8 +7515,8 @@ body {
             <input type="text" id="knj-alamat" class="form-control" placeholder="Alamat jalan atau nama pasar/area" required>
           </div>
           <div class="form-group">
-            <label for="knj-keterangan">Keterangan / Muatan Barang</label>
-            <textarea id="knj-keterangan" class="form-control" rows="2" placeholder="Contoh: Drop 30 karton sosis, serah terima berkas nota" required></textarea>
+            <label for="knj-keterangan" id="knj-ket-label">Keterangan / Aktivitas Kunjungan</label>
+            <textarea id="knj-keterangan" class="form-control" rows="2" placeholder="Contoh: Supervisi toko, cek stok, atau drop barang" required></textarea>
           </div>
           <div class="alert-info-box">
             <span>Foto selfie di lokasi kunjungan akan otomatis diambil dan dibubuhi geotag koordinat GPS.</span>
@@ -10037,6 +10048,10 @@ function updateGpsStatusBadge() {
     prefetchReverseGeocode(appState.currentGps.lat, appState.currentGps.lon);
   }
   if (typeof updateCameraModalGpsUI === 'function') updateCameraModalGpsUI();
+  var knjModalEl = document.getElementById('modal-kunjungan-driver');
+  if (knjModalEl && knjModalEl.classList.contains('active') && typeof syncVisitModalAutoGps === 'function') {
+    syncVisitModalAutoGps();
+  }
 }
 
 function updateCameraModalGpsUI() {
@@ -10696,9 +10711,23 @@ function renderStaffDashboard() {
     ktCard.style.display = 'none';
   }
 
-  // Poin 8: Khusus Driver Tampilkan Modul Kunjungan Agen (Multi-Visit)
+  // Poin 8 + Batch 73: Modul Kunjungan Multi-Visit untuk Driver & Kepala Toko (Auto-GPS)
   var driverCard = document.getElementById('driver-visit-card');
-  if (user.subDepartemen === 'Driver') {
+  var visitTagEl = document.getElementById('visit-card-tag');
+  var visitTitleEl = document.getElementById('visit-card-title');
+  var visitSubEl = document.getElementById('visit-card-subtitle');
+  var visitBtnLbl = document.getElementById('btn-open-visit-modal-label');
+  var visitColTujuan = document.getElementById('visit-col-tujuan');
+
+  if (user.subDepartemen === 'Driver' || user.subDepartemen === 'Kepala Toko') {
+    var isKtVisit = (user.subDepartemen === 'Kepala Toko');
+    if (visitTagEl) visitTagEl.innerText = isKtVisit ? 'KUNJUNGAN TOKO KEPALA TOKO (AUTO-GPS)' : 'MODUL KHUSUS DRIVER (MULTI-VISIT)';
+    if (visitTitleEl) visitTitleEl.innerText = isKtVisit ? 'Presensi Kunjungan Toko (Toko A, B, atau Lainnya)' : 'Presensi Kunjungan Agen / Toko Cabang';
+    if (visitSubEl) visitSubEl.innerText = isKtVisit
+      ? 'Catat kunjungan ke cabang lain atau lokasi tugas selama sesi kerja. Toko terdekat otomatis terdeteksi GPS & tersinkron ke presensi hari ini.'
+      : 'Catat kunjungan drop barang berkali-kali sepanjang hari dengan foto geotag GPS.';
+    if (visitBtnLbl) visitBtnLbl.innerText = isKtVisit ? '+ Catat Kunjungan Toko' : '+ Catat Kunjungan Baru';
+    if (visitColTujuan) visitColTujuan.innerText = isKtVisit ? 'Nama Toko / Tujuan' : 'Nama Agen / Toko';
     driverCard.style.display = 'block';
     loadDriverVisits();
   } else {
@@ -13039,14 +13068,22 @@ function loadStaffHistoryTable() {
           ? '<span class="status-pill status-libur" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-weight:700;">🏖️ Libur</span>'
           : '<span class="status-pill status-' + (row.tipe === 'Masuk' ? 'masuk' : 'pulang') + '">' + row.status + '</span>';
         statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
+        var cleanRowCabangStaff = cleanDisplayText(row.cabang || '');
+        var cleanRowKetStaff = cleanDisplayText(row.keterangan || '');
+        var ketStaffHtml = (cleanRowKetStaff && cleanRowKetStaff !== '-')
+          ? '<div style="margin-top:4px; font-size:0.74rem; color:#475569; line-height:1.35;">' + cleanRowKetStaff + '</div>'
+          : '';
+        var cabangStaffHtml = (cleanRowCabangStaff && cleanRowCabangStaff !== '-')
+          ? '<div style="font-size:0.72rem; color:#0f766e; font-weight:600; margin-top:2px;">🏢 ' + cleanRowCabangStaff + '</div>'
+          : '';
 
         tr.innerHTML = 
-          '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small></td>' +
+          '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small>' + cabangStaffHtml + '</td>' +
           '<td>' + row.timestampMasuk.substring(11) + '</td>' +
           '<td>' + (row.timestampKeluar !== '-' ? row.timestampKeluar.substring(11) : '-') + '</td>' +
           '<td>' + row.lamaJam + '</td>' +
           '<td>' + (row.isOvertimeExceeded ? '<span class="badge-overtime-alert">' + row.jamLembur + '</span>' : row.jamLembur) + '</td>' +
-          '<td>' + statusBadge + '</td>' +
+          '<td>' + statusBadge + ketStaffHtml + '</td>' +
           '<td>' + fotoHtml + '</td>';
 
         tbody.appendChild(tr);
@@ -13056,9 +13093,153 @@ function loadStaffHistoryTable() {
 }
 
 // ============================================================================
-// KHUSUS DRIVER: MODUL PRESENSI KUNJUNGAN AGEN & CABANG (POIN 8)
+// DRIVER & KEPALA TOKO: MODUL PRESENSI KUNJUNGAN TOKO / AGEN (MULTI-VISIT AUTO-GPS)
 // ============================================================================
+function syncVisitModalAutoGps() {
+  var user = appState.currentUser || {};
+  var isKt = (user.subDepartemen === 'Kepala Toko');
+  var boxEl = document.getElementById('knj-gps-detected-box');
+  var textEl = document.getElementById('knj-gps-detected-text');
+  var pickerWrap = document.getElementById('knj-branch-picker-wrap');
+  var pickerEl = document.getElementById('knj-branch-picker');
+  var tipeEl = document.getElementById('knj-tipe');
+  var namaEl = document.getElementById('knj-nama-agen');
+  var alamatEl = document.getElementById('knj-alamat');
+
+  var nearest = (typeof findNearestValidBranchByGps === 'function') ? findNearestValidBranchByGps() : null;
+  var hasGps = Boolean(appState.currentGps && appState.currentGps.lat && appState.currentGps.lat !== 0);
+  var rawDist = 999999;
+  var inRadius = false;
+
+  if (hasGps && nearest && nearest.latitude) {
+    var bLat = sanitizeCoordinate(nearest.latitude, 'lat');
+    var bLon = sanitizeCoordinate(nearest.longitude, 'lon');
+    rawDist = calcHaversineMeters(appState.currentGps.lat, appState.currentGps.lon, bLat, bLon);
+    var acc = Math.round(appState.currentGps.accuracy || 0);
+    var maxRad = parseInt(appState.settings.RADIUS_METER, 10) || 30;
+    var allowedRad = Math.max(maxRad, 100);
+    inRadius = (Math.max(0, rawDist - Math.round(acc * 0.8)) <= allowedRad);
+  }
+
+  if (boxEl && textEl) {
+    boxEl.style.display = (isKt || hasGps) ? 'block' : 'none';
+    if (!hasGps) {
+      boxEl.style.background = '#fffbeb';
+      boxEl.style.borderColor = '#fde68a';
+      boxEl.style.color = '#92400e';
+      textEl.innerHTML = '⚠️ <strong>GPS HP belum terkunci.</strong> Ketuk "Perbarui GPS" atau isi lokasi kunjungan secara manual.';
+    } else if (nearest && inRadius) {
+      boxEl.style.background = '#ecfdf5';
+      boxEl.style.borderColor = '#a7f3d0';
+      boxEl.style.color = '#065f46';
+      textEl.innerHTML = '📍 <strong>Terdeteksi GPS di ' + nearest.nama + '</strong> (' + rawDist + 'm dari titik cabang).';
+    } else if (nearest) {
+      boxEl.style.background = '#eff6ff';
+      boxEl.style.borderColor = '#bfdbfe';
+      boxEl.style.color = '#1e40af';
+      textEl.innerHTML = '📍 Cabang terdekat: <strong>' + nearest.nama + '</strong> (' + rawDist + 'm — di luar radius toko). Pilih tujuan <strong>Lainnya</strong> jika di luar cabang.';
+    }
+  }
+
+  if (pickerWrap && pickerEl) {
+    if (isKt && appState.branches && appState.branches.length > 0) {
+      pickerWrap.style.display = 'block';
+      var prevVal = pickerEl.value;
+      pickerEl.innerHTML = '';
+      for (var i = 0; i < appState.branches.length; i++) {
+        var br = appState.branches[i];
+        var opt = document.createElement('option');
+        opt.value = br.nama;
+        var tagNearest = (nearest && nearest.id === br.id && hasGps) ? (' (GPS Terdekat: ' + rawDist + 'm)') : '';
+        opt.innerText = '🏢 ' + br.nama + tagNearest;
+        pickerEl.appendChild(opt);
+      }
+      var optOther = document.createElement('option');
+      optOther.value = '__LAINNYA__';
+      optOther.innerText = '📌 Lainnya / Lokasi Eksternal (Ketik Manual)';
+      pickerEl.appendChild(optOther);
+
+      if (nearest && inRadius) {
+        pickerEl.value = nearest.nama;
+        if (tipeEl) tipeEl.value = 'Toko Cabang';
+        if (namaEl) namaEl.value = nearest.nama;
+        if (alamatEl) alamatEl.value = nearest.alamat || nearest.nama;
+      } else if (prevVal && prevVal !== '__LAINNYA__') {
+        pickerEl.value = prevVal;
+      } else if (nearest && hasGps && !inRadius) {
+        pickerEl.value = '__LAINNYA__';
+        if (tipeEl) tipeEl.value = 'Lainnya / Eksternal';
+      }
+    } else {
+      pickerWrap.style.display = 'none';
+    }
+  }
+}
+
+function handleVisitTipeChange() {
+  var tipeEl = document.getElementById('knj-tipe');
+  var pickerEl = document.getElementById('knj-branch-picker');
+  var namaEl = document.getElementById('knj-nama-agen');
+  var alamatEl = document.getElementById('knj-alamat');
+  if (!tipeEl) return;
+  if (tipeEl.value === 'Toko Cabang' && pickerEl && pickerEl.style.display !== 'none') {
+    if (pickerEl.value === '__LAINNYA__' && appState.branches && appState.branches[0]) {
+      pickerEl.value = appState.branches[0].nama;
+    }
+    handleVisitBranchPickerChange();
+  } else if (tipeEl.value !== 'Toko Cabang' && pickerEl && pickerEl.value !== '__LAINNYA__') {
+    pickerEl.value = '__LAINNYA__';
+    if (namaEl) namaEl.value = '';
+    if (alamatEl) alamatEl.value = '';
+  }
+}
+
+function handleVisitBranchPickerChange() {
+  var pickerEl = document.getElementById('knj-branch-picker');
+  var tipeEl = document.getElementById('knj-tipe');
+  var namaEl = document.getElementById('knj-nama-agen');
+  var alamatEl = document.getElementById('knj-alamat');
+  if (!pickerEl) return;
+
+  if (pickerEl.value === '__LAINNYA__') {
+    if (tipeEl) tipeEl.value = 'Lainnya / Eksternal';
+    if (namaEl) { namaEl.value = ''; namaEl.focus(); }
+    if (alamatEl) alamatEl.value = '';
+    return;
+  }
+
+  if (tipeEl) tipeEl.value = 'Toko Cabang';
+  var chosen = null;
+  if (appState.branches) {
+    for (var i = 0; i < appState.branches.length; i++) {
+      if (appState.branches[i].nama === pickerEl.value) {
+        chosen = appState.branches[i];
+        break;
+      }
+    }
+  }
+  if (namaEl) namaEl.value = chosen ? chosen.nama : pickerEl.value;
+  if (alamatEl) alamatEl.value = (chosen && chosen.alamat) ? chosen.alamat : (chosen ? chosen.nama : '');
+}
+
 function openModalKunjunganDriver() {
+  var user = appState.currentUser || {};
+  var isKt = (user.subDepartemen === 'Kepala Toko');
+  var titleEl = document.getElementById('modal-visit-title');
+  var namaLbl = document.getElementById('knj-nama-label');
+  var ketLbl = document.getElementById('knj-ket-label');
+  var tipeEl = document.getElementById('knj-tipe');
+
+  if (titleEl) titleEl.innerText = isKt ? 'Catat Kunjungan Toko (Auto-GPS)' : 'Catat Kunjungan Agen / Toko Cabang';
+  if (namaLbl) namaLbl.innerText = isKt ? 'Nama Toko Cabang / Lokasi Tujuan' : 'Nama Agen / Toko Cabang';
+  if (ketLbl) ketLbl.innerText = isKt ? 'Keterangan / Aktivitas Supervisi' : 'Keterangan / Muatan Barang';
+  if (tipeEl && !isKt) tipeEl.value = 'Agen Eksternal';
+
+  var formEl = document.getElementById('form-kunjungan-driver');
+  if (formEl) formEl.reset();
+  if (tipeEl) tipeEl.value = isKt ? 'Toko Cabang' : 'Agen Eksternal';
+
+  syncVisitModalAutoGps();
   document.getElementById('modal-kunjungan-driver').classList.add('active');
 }
 
@@ -13073,9 +13254,11 @@ function handleKunjunganDriverSubmit(e) {
     showToast("Kunjungan ditolak! Perangkat terdeteksi menggunakan Fake GPS / Mock Location.", "error");
     return;
   }
+  var user = appState.currentUser || {};
   appState.pendingVisitData = {
-    nip: appState.currentUser.nip,
-    nama: appState.currentUser.nama,
+    nip: user.nip,
+    nama: user.nama,
+    subDepartemen: user.subDepartemen || '',
     tipeTujuan: document.getElementById('knj-tipe').value,
     namaAgenToko: document.getElementById('knj-nama-agen').value,
     alamatLokasi: document.getElementById('knj-alamat').value,
@@ -13097,22 +13280,27 @@ function submitDriverVisitWithPhoto(photoBase64) {
   appState.pendingVisitData.clientTimestampMs = Date.now();
   appState.pendingVisitData.gpsTrust = appState.gpsTrust || appState.pendingVisitData.gpsTrust || recordGpsSampleAndEvaluateTrust(null);
 
-  showToast("Menyimpan presensi kunjungan driver...", 'success');
+  showToast("Menyimpan presensi kunjungan...", 'success');
   callBackend('apiSubmitKunjunganDriver', [appState.pendingVisitData], function(res) {
+    closeCameraModal();
     if (res && res.success) {
       showToast(res.message, 'success');
       playSuccessChime();
       document.getElementById('form-kunjungan-driver').reset();
       appState.pendingVisitData = null;
       loadDriverVisits();
+      loadStaffTodayStatus();
+      loadStaffHistoryTable();
+      delete appState.tabLoadedTime['tab-rekap'];
     } else {
-      showToast(res.message || "Gagal mencatat kunjungan.", 'error');
+      showToast((res && res.message) ? res.message : "Gagal mencatat kunjungan.", 'error');
     }
   });
 }
 
 function loadDriverVisits() {
-  callBackend('apiGetKunjunganDriverList', [appState.currentUser.nip, 'Driver', 1, 10], function(res) {
+  var visitRole = (appState.currentUser && appState.currentUser.subDepartemen) ? appState.currentUser.subDepartemen : 'Driver';
+  callBackend('apiGetKunjunganDriverList', [appState.currentUser.nip, visitRole, 1, 10], function(res) {
     if (res && res.success) {
       var tbody = document.getElementById('tbody-driver-visits');
       if (!tbody) return;
@@ -13592,6 +13780,10 @@ function loadAdminAttendance(page) {
         }
         if (row.isOvertimeExceeded) statusBadge += ' <span class="badge-overtime-alert">Lembur &gt;8 Jam</span>';
         statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
+        var cleanRowKetAdmin = cleanDisplayText(row.keterangan || '');
+        var ketAdminHtml = (cleanRowKetAdmin && cleanRowKetAdmin !== '-')
+          ? '<div style="margin-top:4px; font-size:0.74rem; color:#475569; line-height:1.35;">' + cleanRowKetAdmin + '</div>'
+          : '';
 
         // Action button Buka Kunci Presensi
         var actionAdmin = '-';
@@ -13626,7 +13818,7 @@ function loadAdminAttendance(page) {
           '<td>' + (row.timestampKeluar !== '-' ? row.timestampKeluar.substring(11) : '-') + '</td>' +
           '<td><span class="badge-duration-pill">⏱️ ' + row.lamaJam + '</span></td>' +
           '<td>' + row.jamLembur + '</td>' +
-          '<td>' + statusBadge + '</td>' +
+          '<td>' + statusBadge + ketAdminHtml + '</td>' +
           '<td>' + actionHtml + '</td>';
 
         tbody.appendChild(tr);
@@ -20262,6 +20454,12 @@ function simulateLocalBackend(funcName, args, callback) {
         ? 'GPS Nonaktif (0, 0)'
         : (Number(checkInData.latitude).toFixed(6) + ', ' + Number(checkInData.longitude).toFixed(6));
 
+      var ketMockInParts = [];
+      if ((subdeptDisplay === 'Kepala Toko' || String(checkInData.cabangId || '').toLowerCase() === 'multi-cabang') && !isGpsOffMock && cabangDisplay) {
+        ketMockInParts.push('Presensi Masuk di ' + cabangDisplay);
+      }
+      if (checkInData.keteranganLuarRadius) ketMockInParts.push(checkInData.keteranganLuarRadius);
+
       var newRecord = {
         id: idTransaksi,
         timestampMasuk: timestampMasuk,
@@ -20279,7 +20477,7 @@ function simulateLocalBackend(funcName, args, callback) {
         fotoUrl: photoUrl,
         status: statusKehadiran,
         gps: gpsCoordStr,
-        keterangan: checkInData.keteranganLuarRadius || '',
+        keterangan: ketMockInParts.join(' | '),
         isOvertimeExceeded: false
       };
 
@@ -20476,6 +20674,10 @@ function simulateLocalBackend(funcName, args, callback) {
         foundRec.lamaMenit = durasiMenit;
         foundRec.jamLembur = lemburStr;
         foundRec.status = outStatusMock;
+        var outNearestMock = (outData.subDepartemen === 'Kepala Toko' && typeof findNearestValidBranchByGps === 'function') ? findNearestValidBranchByGps() : null;
+        if (outNearestMock && outNearestMock.nama) {
+          foundRec.keterangan = foundRec.keterangan ? (foundRec.keterangan + ' | Keluar di ' + outNearestMock.nama) : ('Keluar di ' + outNearestMock.nama);
+        }
         if (outKetMock) {
           foundRec.keterangan = foundRec.keterangan ? (foundRec.keterangan + ' | Keluar: ' + outKetMock) : ('Keluar: ' + outKetMock);
         }
@@ -20503,10 +20705,24 @@ function simulateLocalBackend(funcName, args, callback) {
         callback({ success: false, message: "Kunjungan ditolak! Perangkat terdeteksi menggunakan Fake GPS / Mock Location." });
         return;
       }
+      var mockVisitStore = kData.namaAgenToko || 'Lokasi Kunjungan';
+      if (kData.subDepartemen === 'Kepala Toko' && window.__mockAttendanceHistory) {
+        var kNipMock = cleanDisplayNip(kData.nip || '');
+        var hmMock = ('0' + new Date().getHours()).slice(-2) + ':' + ('0' + new Date().getMinutes()).slice(-2);
+        for (var mki = 0; mki < window.__mockAttendanceHistory.length; mki++) {
+          if (cleanDisplayNip(window.__mockAttendanceHistory[mki].nip) === kNipMock) {
+            var prevK = window.__mockAttendanceHistory[mki].keterangan || '';
+            var vTag = 'Kunjungan: ' + mockVisitStore + ' (' + hmMock + ')';
+            window.__mockAttendanceHistory[mki].keterangan = prevK ? (prevK + ' | ' + vTag) : vTag;
+            break;
+          }
+        }
+      }
       callback({
         success: true,
-        message: "Presensi kunjungan di " + kData.namaAgenToko + " berhasil dicatat!",
-        idKunjungan: 'KNJ-20261029-0003'
+        message: "Presensi kunjungan di " + mockVisitStore + " berhasil dicatat!",
+        idKunjungan: 'KNJ-20261029-0003',
+        resolvedStore: mockVisitStore
       });
     } else if (funcName === 'apiGetKunjunganDriverList') {
       callback({
