@@ -3018,7 +3018,7 @@ body {
   .btn-reminder-action, .export-actions, .toast-container, .staff-tabs-container, 
   .slip-control-card, .btn-primary, .btn-secondary, .mobile-bottom-nav, 
   .sidebar-backdrop, .auth-unified-portal, .btn-mobile-toggle, .shift-selection-card,
-  #staff-subtab-presensi, .user-hero-card {
+  #staff-subtab-presensi, #staff-subtab-riwayat, .user-hero-card {
     display: none !important;
   }
   .card-glass { box-shadow: none !important; border: none !important; padding: 0 !important; }
@@ -5774,19 +5774,23 @@ body {
         </div>
       </div>
 
-      <!-- POIN 1: NAVIGASI SUB-TAB KARYAWAN (PRESENSI & SLIP GAJI) -->
+      <!-- POIN 1: NAVIGASI SUB-TAB KARYAWAN (PRESENSI, RIWAYAT & SLIP GAJI) -->
       <div class="staff-tabs-container">
         <button id="btn-staff-tab-presensi" class="staff-nav-btn active" onclick="switchStaffSubTab('presensi')">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          <span>⏱️ Presensi & Riwayat</span>
+          <span>Presensi</span>
+        </button>
+        <button id="btn-staff-tab-riwayat" class="staff-nav-btn" onclick="switchStaffSubTab('riwayat')">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Riwayat Kehadiran</span>
         </button>
         <button id="btn-staff-tab-slip" class="staff-nav-btn" onclick="switchStaffSubTab('slip')">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-          <span>📄 Slip Gaji Saya</span>
+          <span>Slip Gaji Saya</span>
         </button>
       </div>
 
-      <!-- SUB-TAB 1 KARYAWAN: PRESENSI & RIWAYAT -->
+      <!-- SUB-TAB 1 KARYAWAN: PRESENSI HARIAN -->
       <div id="staff-subtab-presensi">
 
       <!-- WIDGET TARGET JAM KERJA (8 JAM) & STATUS LEMBUR -->
@@ -5937,20 +5941,22 @@ body {
           </div>
         </div>
       </div>
+      </div><!-- /#staff-subtab-presensi -->
 
-      <!-- Quick Actions & History Tab Section -->
-      <div class="card-glass table-card">
+      <!-- SUB-TAB 2 KARYAWAN: RIWAYAT KEHADIRAN PRIBADI -->
+      <div id="staff-subtab-riwayat" style="display: none;">
+      <div class="card-glass table-card" id="staff-history-card">
         <div class="card-header-flex">
           <div>
             <h3>Riwayat Kehadiran Pribadi</h3>
             <p class="section-subtitle">Catatan waktu masuk, pulang, durasi kerja & lembur Anda.</p>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="btn-secondary" onclick="openModalAbsenLibur()" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 600; padding: 7px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" title="Catat kehadiran hari libur / off kerja">
+            <button type="button" id="btn-staff-absen-libur" class="btn-secondary" onclick="openModalAbsenLibur()" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 600; padding: 7px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" title="Catat kehadiran hari libur / off kerja">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
               <span>🏖️ Absen Libur</span>
             </button>
-            <button class="btn-secondary" onclick="openModalIzin()">
+            <button type="button" id="btn-staff-ajukan-izin" class="btn-secondary" onclick="openModalIzin()">
               <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
               <span>Ajukan Izin / Cuti</span>
             </button>
@@ -5974,9 +5980,9 @@ body {
           </table>
         </div>
       </div>
-      </div><!-- /#staff-subtab-presensi -->
+      </div><!-- /#staff-subtab-riwayat -->
 
-      <!-- SUB-TAB 2 KARYAWAN: MODUL SLIP GAJI RESMI -->
+      <!-- SUB-TAB 3 KARYAWAN: MODUL SLIP GAJI RESMI -->
       <div id="staff-subtab-slip" style="display: none;">
         <div class="card-glass slip-control-card">
           <div class="card-header-flex">
@@ -9613,9 +9619,8 @@ function renderMobileBottomNav(role, activeTabKey) {
         label: 'Riwayat',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
         action: function() {
-          switchStaffSubTab('presensi');
-          var tbl = document.getElementById('table-staff-history');
-          if (tbl) tbl.scrollIntoView({ behavior: 'smooth' });
+          switchStaffSubTab('riwayat');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       },
       {
@@ -9658,6 +9663,7 @@ function updateMobileBottomNavActive(key) {
       (key === 'tab-data-karyawan' && item.id === 'bnav-karyawan') ||
       (key === 'tab-slip-gaji-admin' && item.id === 'bnav-slip') ||
       (key === 'presensi' && item.id === 'bnav-staff-presensi') ||
+      (key === 'riwayat' && item.id === 'bnav-staff-riwayat') ||
       (key === 'slip' && item.id === 'bnav-staff-slip')
     ) {
       item.classList.add('active');
@@ -10741,14 +10747,19 @@ function renderStaffAccessRightsSummary(hakAkses) {
     btnEdit.style.display = (list.indexOf('edit_profil') !== -1) ? 'inline-flex' : 'none';
   }
 
-  var btnIzin = document.querySelector('.table-card .btn-secondary');
+  var btnIzin = document.getElementById('btn-staff-ajukan-izin');
   if (btnIzin) {
     btnIzin.style.display = (list.indexOf('izincuti') !== -1) ? 'inline-flex' : 'none';
   }
 
-  var historySection = document.querySelector('.table-card');
+  var allowRiwayat = (list.indexOf('riwayat') !== -1);
+  var btnTabRiwayat = document.getElementById('btn-staff-tab-riwayat');
+  if (btnTabRiwayat) btnTabRiwayat.style.display = allowRiwayat ? 'inline-flex' : 'none';
+  var bnavRiwayat = document.getElementById('bnav-staff-riwayat');
+  if (bnavRiwayat) bnavRiwayat.style.display = allowRiwayat ? 'flex' : 'none';
+  var historySection = document.getElementById('staff-history-card');
   if (historySection) {
-    historySection.style.display = (list.indexOf('riwayat') !== -1) ? 'block' : 'none';
+    historySection.style.display = allowRiwayat ? 'block' : 'none';
   }
 
   var btnMasuk = document.getElementById('btn-absen-masuk');
@@ -10970,23 +10981,33 @@ function handleSaveStaffProfile(e) {
 // ============================================================================
 function switchStaffSubTab(subTab) {
   var presensiContent = document.getElementById('staff-subtab-presensi');
+  var riwayatContent = document.getElementById('staff-subtab-riwayat');
   var slipContent = document.getElementById('staff-subtab-slip');
   var btnPresensi = document.getElementById('btn-staff-tab-presensi');
+  var btnRiwayat = document.getElementById('btn-staff-tab-riwayat');
   var btnSlip = document.getElementById('btn-staff-tab-slip');
 
-  if (subTab === 'presensi') {
-    if (presensiContent) presensiContent.style.display = 'block';
-    if (slipContent) slipContent.style.display = 'none';
-    if (btnPresensi) btnPresensi.classList.add('active');
-    if (btnSlip) btnSlip.classList.remove('active');
-    updateMobileBottomNavActive('presensi');
+  if (presensiContent) presensiContent.style.display = 'none';
+  if (riwayatContent) riwayatContent.style.display = 'none';
+  if (slipContent) slipContent.style.display = 'none';
+  if (btnPresensi) btnPresensi.classList.remove('active');
+  if (btnRiwayat) btnRiwayat.classList.remove('active');
+  if (btnSlip) btnSlip.classList.remove('active');
+
+  if (subTab === 'riwayat') {
+    if (riwayatContent) riwayatContent.style.display = 'block';
+    if (btnRiwayat) btnRiwayat.classList.add('active');
+    updateMobileBottomNavActive('riwayat');
+    loadStaffHistoryTable();
   } else if (subTab === 'slip') {
-    if (presensiContent) presensiContent.style.display = 'none';
     if (slipContent) slipContent.style.display = 'block';
-    if (btnPresensi) btnPresensi.classList.remove('active');
     if (btnSlip) btnSlip.classList.add('active');
     updateMobileBottomNavActive('slip');
     loadEmployeeSlipGaji();
+  } else {
+    if (presensiContent) presensiContent.style.display = 'block';
+    if (btnPresensi) btnPresensi.classList.add('active');
+    updateMobileBottomNavActive('presensi');
   }
   setTimeout(function() { if (typeof syncAllTopScrollbars === 'function') syncAllTopScrollbars(); }, 60);
 }
@@ -20288,8 +20309,8 @@ function simulateLocalBackend(funcName, args, callback) {
 
       callback({
         success: true,
-        message: isLuar 
-          ? ("Absen Masuk Berhasil! Keterangan luar radius tersimpan: '" + checkInData.keteranganLuarRadius + "'.") 
+        message: isLuar
+          ? ("Absen Masuk Berhasil! Keterangan luar radius tersimpan: '" + checkInData.keteranganLuarRadius + "'.")
           : "Absen Masuk Berhasil! Selamat bertugas.",
         data: { idTransaksi: idTransaksi, timestampMasuk: timestampMasuk, cabang: cabangDisplay }
       });
