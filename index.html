@@ -5360,6 +5360,36 @@ body {
 .btn-retry-inline:hover {
   background: #fef3c7;
 }
+
+/* BATCH 70: BADGE INTEGRITAS LOKASI (TRUST LOCATION) */
+.badge-gps-suspect {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  white-space: nowrap;
+}
+
+.badge-gps-trusted {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  white-space: nowrap;
+}
 </style>
 
 </head>
@@ -5505,6 +5535,11 @@ body {
                 <label for="reg-email">Alamat Email</label>
                 <input type="email" id="reg-email" class="form-control" placeholder="nama@email.com" required>
               </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-no-hp">Nomor HP / WhatsApp <span style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opsional)</span></label>
+              <input type="tel" id="reg-no-hp" class="form-control" placeholder="Contoh: 081234567890" inputmode="numeric">
             </div>
 
             <div class="form-row">
@@ -7362,6 +7397,14 @@ body {
                 <label for="cfg-company-email">Email Resmi Perusahaan</label>
                 <input type="email" id="cfg-company-email" class="form-control" placeholder="Contoh: info@gataemployee.com">
               </div>
+              <div class="form-group">
+                <label for="cfg-gps-trust-mode">Mode Keamanan GPS (Trust Location)</label>
+                <select id="cfg-gps-trust-mode" class="form-control">
+                  <option value="MONITOR">Mode Pantau / Monitor (Tandai Anomali + Audit Log, Tetap Catat Presensi)</option>
+                  <option value="STRICT">Mode Ketat / Strict (Blokir Otomatis Fake GPS &amp; Anomali Teleportasi)</option>
+                </select>
+                <small style="display: block; margin-top: 4px; color: #64748b; font-size: 0.76rem;">Catatan: Sinyal Mock Location / Fake GPS dari aplikasi Android APK Native selalu diblokir otomatis di semua mode.</small>
+              </div>
               <button type="submit" class="btn-primary" id="btn-save-settings">
                 <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                 <span>Simpan Pengaturan Perusahaan</span>
@@ -7612,17 +7655,6 @@ body {
           </div>
         </div>
 
-        <!-- Tombol Cepat Selaraskan ke Toko jika Karyawan Fisik Sudah Berada di Toko -->
-        <div id="box-quick-recalibrate" style="margin: 12px 0; padding: 12px; background: #f0fdf4; border: 1.5px dashed #059669; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <div style="font-size: 0.8rem; color: #065f46;">
-            <strong>Sudah berada di toko penugasan?</strong><br>
-            <span style="font-size: 0.74rem; color: #047857;">Jika sinyal GPS HP meleset, selaraskan langsung ke lokasi toko Anda:</span>
-          </div>
-          <button type="button" onclick="quickAlignToStoreFromModal()" style="background: #059669; color: #fff; padding: 8px 12px; border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);">
-            <span>🎯 Selaraskan &amp; Absen</span>
-          </button>
-        </div>
-
         <p class="outside-info-desc">
           Anda tetap diperbolehkan melakukan absensi dengan mengisi kolom keterangan penugasan resmi (misal diperbantukan ke cabang lain, tugas luar, dinas, dll):
         </p>
@@ -7714,6 +7746,13 @@ body {
           <div class="form-group">
             <label for="edit-profile-email">Email Terdaftar <span style="color: #ef4444;">*</span></label>
             <input type="email" id="edit-profile-email" class="form-control" required placeholder="nama@email.com">
+          </div>
+
+          <!-- NOMOR HP / WHATSAPP -->
+          <div class="form-group">
+            <label for="edit-profile-no-hp">Nomor HP / WhatsApp</label>
+            <input type="tel" id="edit-profile-no-hp" class="form-control" placeholder="Contoh: 081234567890" inputmode="numeric">
+            <small class="form-text-muted">Diawali angka 0 (misal: 081234567890). Kosongkan jika belum ada.</small>
           </div>
 
           <!-- TANGGAL LAHIR -->
@@ -8937,6 +8976,8 @@ var appState = {
   todayAttendance: null,
   timerInterval: null,
   currentGps: { lat: 0, lon: 0, accuracy: 0 },
+  gpsSampleHistory: [],
+  gpsTrust: { trustScore: 100, status: 'TRUSTED', flags: [], nativeMock: null, sampleCount: 0 },
   cameraStream: null,
   cameraFacingMode: 'user',
   isSwitchingCamera: false,
@@ -8969,6 +9010,16 @@ function cleanDisplayNip(nip) {
 function cleanDisplayText(txt) {
   if (txt === null || txt === undefined) return '';
   return String(txt).trim().replace(/^'+/, '');
+}
+
+function cleanDisplayPhone(val) {
+  if (val === null || val === undefined) return '';
+  var s = String(val).trim().replace(/^'+/, '').replace(/[\s\-()]/g, '');
+  if (!s) return '';
+  if (/^8\d{7,13}$/.test(s)) {
+    s = '0' + s;
+  }
+  return s;
 }
 
 // ============================================================================
@@ -9654,8 +9705,130 @@ function setupEventListeners() {
 }
 
 // ============================================================================
-// BATCH 43: GPS RIIL PERANGKAT / ANDROID APK DENGAN PROMPT IZIN LOKASI AKTIF
+// BATCH 43 + BATCH 70: GPS RIIL PERANGKAT & ENGINE TRUST LOCATION MULTI-LAYER
 // ============================================================================
+function readNativeTrustLocationStatus() {
+  var result = { isMockLocation: null, isTrusted: null, provider: 'web_geolocation' };
+  try {
+    if (window.__GATA_TRUST_LOCATION__ && typeof window.__GATA_TRUST_LOCATION__ === 'object') {
+      if (typeof window.__GATA_TRUST_LOCATION__.isMockLocation === 'boolean') {
+        result.isMockLocation = window.__GATA_TRUST_LOCATION__.isMockLocation;
+      }
+      if (typeof window.__GATA_TRUST_LOCATION__.isTrusted === 'boolean') {
+        result.isTrusted = window.__GATA_TRUST_LOCATION__.isTrusted;
+      }
+      result.provider = window.__GATA_TRUST_LOCATION__.provider || 'native_global';
+      return result;
+    }
+    var bridge = window.GataNativeBridge || window.Android || null;
+    if (bridge) {
+      if (typeof bridge.getTrustLocationJson === 'function') {
+        var parsed = JSON.parse(bridge.getTrustLocationJson() || '{}');
+        if (typeof parsed.isMockLocation === 'boolean') result.isMockLocation = parsed.isMockLocation;
+        if (typeof parsed.isTrusted === 'boolean') result.isTrusted = parsed.isTrusted;
+        result.provider = parsed.provider || 'native_bridge';
+        return result;
+      }
+      if (typeof bridge.isMockLocation === 'function') {
+        result.isMockLocation = Boolean(bridge.isMockLocation());
+        result.isTrusted = !result.isMockLocation;
+        result.provider = 'native_android_method';
+        return result;
+      }
+    }
+  } catch (eNative) {
+    console.warn("Native Trust Location bridge check skipped:", eNative);
+  }
+  return result;
+}
+
+function recordGpsSampleAndEvaluateTrust(pos) {
+  var nativeInfo = readNativeTrustLocationStatus();
+  var flags = [];
+  var score = 100;
+
+  if (nativeInfo.isMockLocation === true || nativeInfo.isTrusted === false) {
+    flags.push('NATIVE_MOCK_GPS');
+    score = 0;
+  }
+
+  var nowMs = Date.now();
+  if (pos && pos.coords) {
+    var lat = Number(pos.coords.latitude) || 0;
+    var lon = Number(pos.coords.longitude) || 0;
+    var acc = (pos.coords.accuracy !== null && pos.coords.accuracy !== undefined) ? Number(pos.coords.accuracy) : 0;
+    var alt = (pos.coords.altitude !== null && pos.coords.altitude !== undefined) ? Number(pos.coords.altitude) : null;
+    var spd = (pos.coords.speed !== null && pos.coords.speed !== undefined) ? Number(pos.coords.speed) : null;
+
+    if (!Array.isArray(appState.gpsSampleHistory)) appState.gpsSampleHistory = [];
+    var prev = appState.gpsSampleHistory.length > 0 ? appState.gpsSampleHistory[appState.gpsSampleHistory.length - 1] : null;
+
+    if (prev && lat !== 0 && lon !== 0 && prev.lat !== 0 && prev.lon !== 0) {
+      var dtSec = (nowMs - prev.tsMs) / 1000;
+      if (dtSec >= 2 && dtSec <= 3600) {
+        var distM = calcHaversineMeters(prev.lat, prev.lon, lat, lon);
+        var kmh = (distM / 1000) / (dtSec / 3600);
+        if (distM >= 500 && kmh > 180) {
+          score -= 45;
+          flags.push('CLIENT_TELEPORT_' + Math.round(kmh) + 'KMH');
+        }
+      }
+    }
+
+    if (acc > 0 && acc <= 1 && alt === null && spd === null && appState.gpsSampleHistory.length >= 2) {
+      var prevTwo = appState.gpsSampleHistory.slice(-2);
+      var allIdenticalStatic = prevTwo.every(function(s) {
+        return s.lat === lat && s.lon === lon && s.accuracy === acc;
+      });
+      if (allIdenticalStatic) {
+        score -= 25;
+        flags.push('STATIC_SYNTHETIC_COORD');
+      }
+    }
+
+    if (acc === 0) {
+      score -= 15;
+      flags.push('NO_ACCURACY_META');
+    }
+
+    appState.gpsSampleHistory.push({
+      lat: lat,
+      lon: lon,
+      accuracy: acc,
+      altitude: alt,
+      speed: spd,
+      tsMs: nowMs
+    });
+    if (appState.gpsSampleHistory.length > 10) {
+      appState.gpsSampleHistory = appState.gpsSampleHistory.slice(-10);
+    }
+  }
+
+  score = Math.max(0, Math.min(100, score));
+  var status = (nativeInfo.isMockLocation === true || nativeInfo.isTrusted === false)
+    ? 'MOCK_DETECTED'
+    : (score < 70 || flags.length > 0 ? 'SUSPICIOUS' : 'TRUSTED');
+
+  appState.gpsTrust = {
+    trustScore: score,
+    status: status,
+    flags: flags,
+    nativeMock: nativeInfo.isMockLocation,
+    provider: nativeInfo.provider,
+    sampleCount: appState.gpsSampleHistory.length,
+    evaluatedAtMs: nowMs
+  };
+  return appState.gpsTrust;
+}
+
+function renderGpsAnomalyBadgeHtml(statusText, ketText) {
+  var combined = String(statusText || '') + ' ' + String(ketText || '');
+  if (combined.indexOf('GPS Anomali') !== -1 || combined.indexOf('MOCK_DETECTED') !== -1) {
+    return ' <span class="badge-gps-suspect" title="Terdeteksi indikasi anomali integritas lokasi GPS (cek Audit Log Admin)">⚠️ GPS Anomali</span>';
+  }
+  return '';
+}
+
 function requestAndroidGpsPermission(forcePrompt) {
   var banner = document.getElementById('gps-permission-banner');
   var badge = document.getElementById('gps-status-indicator');
@@ -9678,6 +9851,7 @@ function requestAndroidGpsPermission(forcePrompt) {
         appState.currentGps.lat = pos.coords.latitude;
         appState.currentGps.lon = pos.coords.longitude;
         appState.currentGps.accuracy = pos.coords.accuracy || 10;
+        var trustRes = recordGpsSampleAndEvaluateTrust(pos);
 
         if (banner) banner.style.display = 'none';
 
@@ -9689,7 +9863,9 @@ function requestAndroidGpsPermission(forcePrompt) {
         updateGpsStatusBadge();
         if (typeof updateCameraModalGpsUI === 'function') updateCameraModalGpsUI();
 
-        if (forcePrompt) {
+        if (trustRes && trustRes.status === 'MOCK_DETECTED') {
+          showToast("Fake GPS / Mock Location terdeteksi pada perangkat Anda! Harap nonaktifkan aplikasi lokasi palsu.", "error");
+        } else if (forcePrompt) {
           showToast("Lokasi fisik HP berhasil terkunci riil: Lat " + pos.coords.latitude.toFixed(5) + ", Lon " + pos.coords.longitude.toFixed(5) + " (±" + Math.round(pos.coords.accuracy || 10) + "m)", "success");
           playSuccessChime();
         }
@@ -9739,6 +9915,7 @@ function watchUserLocation() {
           appState.currentGps.lat = pos.coords.latitude;
           appState.currentGps.lon = pos.coords.longitude;
           appState.currentGps.accuracy = pos.coords.accuracy;
+          recordGpsSampleAndEvaluateTrust(pos);
 
           var wmGps = document.getElementById('wm-gps');
           if (wmGps) {
@@ -10127,12 +10304,15 @@ function handleRegisterSubmit(e) {
     return;
   }
 
+  var regNoHp = document.getElementById('reg-no-hp') ? cleanDisplayPhone(document.getElementById('reg-no-hp').value) : '';
   var data = {
     nama: document.getElementById('reg-nama').value,
     tanggalMasuk: tglMasuk,
     tanggalLahir: document.getElementById('reg-tgl-lahir').value,
     username: document.getElementById('reg-username').value,
     email: document.getElementById('reg-email').value,
+    noHp: regNoHp,
+    phone: regNoHp,
     departemen: document.getElementById('reg-departemen').value,
     subDepartemen: subDep,
     cabangId: cabangId || 'Multi-Cabang',
@@ -10617,6 +10797,8 @@ function openModalEditProfileStaff() {
   document.getElementById('edit-profile-nama').value = cleanDisplayText(user.nama) || '';
   document.getElementById('edit-profile-username').value = cleanDisplayText(user.username) || '';
   document.getElementById('edit-profile-email').value = cleanDisplayText(user.email) || '';
+  var elProfHp = document.getElementById('edit-profile-no-hp');
+  if (elProfHp) elProfHp.value = cleanDisplayPhone(user.noHp || user.phone || user.telepon || '');
   document.getElementById('edit-profile-tgl-lahir').value = user.tanggalLahir || '';
   document.getElementById('edit-profile-password').value = '';
 
@@ -10711,12 +10893,19 @@ function handleSaveStaffProfile(e) {
   var nama = document.getElementById('edit-profile-nama').value.trim();
   var username = document.getElementById('edit-profile-username').value.trim();
   var email = document.getElementById('edit-profile-email').value.trim();
+  var rawNoHp = document.getElementById('edit-profile-no-hp') ? document.getElementById('edit-profile-no-hp').value.trim() : '';
+  var noHp = cleanDisplayPhone(rawNoHp);
   var tglLahir = document.getElementById('edit-profile-tgl-lahir').value;
   var pass = document.getElementById('edit-profile-password').value;
   var fotoProfil = document.getElementById('edit-profile-photo-base64').value;
 
   if (!nama || !username || !email) {
     showToast("Nama, Username, dan Email wajib diisi!", 'warning');
+    return;
+  }
+
+  if (noHp && !/^(\+?\d{9,15})$/.test(noHp)) {
+    showToast("Format Nomor HP tidak valid. Gunakan angka minimal 9 digit (contoh: 081234567890).", 'warning');
     return;
   }
 
@@ -10728,6 +10917,8 @@ function handleSaveStaffProfile(e) {
     nama: nama,
     username: username,
     email: email,
+    noHp: noHp,
+    phone: noHp,
     tanggalLahir: tglLahir,
     password: pass,
     fotoProfil: fotoProfil
@@ -10747,6 +10938,8 @@ function handleSaveStaffProfile(e) {
         appState.currentUser.nama = res.user.nama;
         appState.currentUser.username = res.user.username;
         appState.currentUser.email = res.user.email;
+        appState.currentUser.noHp = cleanDisplayPhone(res.user.noHp !== undefined ? res.user.noHp : noHp);
+        appState.currentUser.phone = appState.currentUser.noHp;
         appState.currentUser.tanggalLahir = res.user.tanggalLahir;
         if (res.user.badges) appState.currentUser.badges = res.user.badges;
         if (res.user.fotoProfil !== undefined) appState.currentUser.fotoProfil = res.user.fotoProfil;
@@ -10754,9 +10947,12 @@ function handleSaveStaffProfile(e) {
         appState.currentUser.nama = nama;
         appState.currentUser.username = username;
         appState.currentUser.email = email;
+        appState.currentUser.noHp = noHp;
+        appState.currentUser.phone = noHp;
         appState.currentUser.tanggalLahir = tglLahir;
         appState.currentUser.fotoProfil = fotoProfil;
       }
+      try { localStorage.setItem('gata_session_user', JSON.stringify(appState.currentUser)); } catch (eLs) {}
 
       // Perbarui label tampilan di hero card, top bar, dan avatar gambar
       document.getElementById('staff-name-display').innerText = appState.currentUser.nama;
@@ -11488,7 +11684,6 @@ function openModalLuarRadius(dist, maxRadius, actionType, photoBase64) {
 
   var modalTitle = document.getElementById('outside-modal-title');
   var alertTitle = document.getElementById('outside-alert-title');
-  var boxRecal = document.getElementById('box-quick-recalibrate');
   var elDist = document.getElementById('outside-dist-text');
   var elMaxRad = document.getElementById('outside-max-radius');
   var inputKet = document.getElementById('input-keterangan-luar-radius');
@@ -11499,7 +11694,6 @@ function openModalLuarRadius(dist, maxRadius, actionType, photoBase64) {
     if (alertTitle) alertTitle.innerText = 'Presensi Memakai Keterangan Khusus';
     if (elDist) elDist.innerText = 'Sesuai Lokasi GPS Terdeteksi';
     if (elMaxRad) elMaxRad.innerText = maxRadius;
-    if (boxRecal) boxRecal.style.display = 'none';
     if (inputKet) inputKet.value = '';
   } else if (dist === 0) {
     // Mode darurat: GPS HP belum diizinkan atau sinyal GPS mati
@@ -11507,7 +11701,6 @@ function openModalLuarRadius(dist, maxRadius, actionType, photoBase64) {
     if (alertTitle) alertTitle.innerText = 'Sensor GPS HP Tidak Aktif / Izin Lokasi Ditolak';
     if (elDist) elDist.innerText = 'GPS Belum Diizinkan / Nonaktif di HP';
     if (elMaxRad) elMaxRad.innerText = '-';
-    if (boxRecal) boxRecal.style.display = 'none';
     if (inputKet) inputKet.value = 'Izin akses lokasi GPS belum aktif di HP Android';
   } else {
     // Mode luar radius riil toko
@@ -11516,7 +11709,6 @@ function openModalLuarRadius(dist, maxRadius, actionType, photoBase64) {
     var distFormatted = (dist > 100000) ? (dist + ' Meter (Anomali Jaringan Seluler/BTS)') : (dist + ' Meter');
     if (elDist) elDist.innerText = distFormatted;
     if (elMaxRad) elMaxRad.innerText = maxRadius;
-    if (boxRecal) boxRecal.style.display = 'flex';
     if (inputKet) inputKet.value = '';
   }
 
@@ -11529,27 +11721,6 @@ function openModalLuarRadius(dist, maxRadius, actionType, photoBase64) {
   pills.forEach(function(p) { p.classList.remove('active'); });
 
   modal.classList.add('active');
-}
-
-function quickAlignToStoreFromModal() {
-  var branch = getUserBranchObject();
-  if (!branch || !branch.latitude) {
-    showToast("Cabang toko penugasan belum terdefinisi.", 'warning');
-    return;
-  }
-  var bLat = sanitizeCoordinate(branch.latitude, 'lat');
-  var bLon = sanitizeCoordinate(branch.longitude, 'lon');
-  appState.currentGps.lat = bLat;
-  appState.currentGps.lon = bLon;
-  appState.currentGps.accuracy = 3;
-  appState.keteranganLuarRadius = '';
-  updateGpsStatusBadge();
-  closeModalLuarRadius();
-  showToast("GPS berhasil diselaraskan ke titik toko " + branch.nama + " (Akurat 100%)!", 'success');
-  playSuccessChime();
-  if (appState.pendingPhotoBase64) {
-    submitAttendanceRecord(appState.pendingPhotoBase64);
-  }
 }
 
 function closeModalLuarRadius() {
@@ -11955,6 +12126,7 @@ function openCameraModal(actionType) {
         var cLon = sanitizeCoordinate(pos.coords.longitude, 'lon');
         var cAcc = pos.coords.accuracy || 10;
         appState.currentGps = { lat: cLat, lon: cLon, accuracy: cAcc };
+        recordGpsSampleAndEvaluateTrust(pos);
         updateGpsStatusBadge();
         updateCameraModalGpsUI();
       }
@@ -12366,6 +12538,13 @@ function takeSnapshot() {
 }
 
 function processAttendancePhotoCaptured(base64Data) {
+  var nativeCheck = readNativeTrustLocationStatus();
+  if (nativeCheck.isMockLocation === true || nativeCheck.isTrusted === false || (appState.gpsTrust && appState.gpsTrust.status === 'MOCK_DETECTED')) {
+    showToast("Presensi ditolak! Perangkat terdeteksi menggunakan Fake GPS / Mock Location.", "error");
+    closeCameraModal();
+    return;
+  }
+
   if (appState.isAttendanceAction === 'Kunjungan') {
     submitDriverVisitWithPhoto(base64Data);
     return;
@@ -12770,6 +12949,7 @@ function submitAttendanceRecord(photoBase64) {
     latitude: gpsLat,
     longitude: gpsLon,
     accuracy: gpsAcc,
+    gpsTrust: appState.gpsTrust || recordGpsSampleAndEvaluateTrust(null),
     photoBase64: photoBase64,
     keteranganLuarRadius: appState.keteranganLuarRadius || '',
     clientTimestampMs: Date.now()
@@ -12837,6 +13017,7 @@ function loadStaffHistoryTable() {
         var statusBadge = isLiburRow
           ? '<span class="status-pill status-libur" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-weight:700;">🏖️ Libur</span>'
           : '<span class="status-pill status-' + (row.tipe === 'Masuk' ? 'masuk' : 'pulang') + '">' + row.status + '</span>';
+        statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
 
         tr.innerHTML = 
           '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small></td>' +
@@ -12866,6 +13047,11 @@ function closeModalKunjunganDriver() {
 
 function handleKunjunganDriverSubmit(e) {
   e.preventDefault();
+  var nativeCheck = readNativeTrustLocationStatus();
+  if (nativeCheck.isMockLocation === true || nativeCheck.isTrusted === false || (appState.gpsTrust && appState.gpsTrust.status === 'MOCK_DETECTED')) {
+    showToast("Kunjungan ditolak! Perangkat terdeteksi menggunakan Fake GPS / Mock Location.", "error");
+    return;
+  }
   appState.pendingVisitData = {
     nip: appState.currentUser.nip,
     nama: appState.currentUser.nama,
@@ -12874,7 +13060,9 @@ function handleKunjunganDriverSubmit(e) {
     alamatLokasi: document.getElementById('knj-alamat').value,
     keterangan: document.getElementById('knj-keterangan').value,
     latitude: appState.currentGps.lat,
-    longitude: appState.currentGps.lon
+    longitude: appState.currentGps.lon,
+    accuracy: appState.currentGps.accuracy || 0,
+    gpsTrust: appState.gpsTrust || recordGpsSampleAndEvaluateTrust(null)
   };
 
   closeModalKunjunganDriver();
@@ -12886,6 +13074,7 @@ function submitDriverVisitWithPhoto(photoBase64) {
   if (!appState.pendingVisitData) return;
   appState.pendingVisitData.photoBase64 = photoBase64;
   appState.pendingVisitData.clientTimestampMs = Date.now();
+  appState.pendingVisitData.gpsTrust = appState.gpsTrust || appState.pendingVisitData.gpsTrust || recordGpsSampleAndEvaluateTrust(null);
 
   showToast("Menyimpan presensi kunjungan driver...", 'success');
   callBackend('apiSubmitKunjunganDriver', [appState.pendingVisitData], function(res) {
@@ -12917,10 +13106,11 @@ function loadDriverVisits() {
         var v = res.data[i];
         var tr = document.createElement('tr');
         var foto = v.fotoUrl ? '<a href="' + v.fotoUrl + '" target="_blank" style="color:#00bfa5;font-weight:700;">Foto Bukti</a>' : '-';
+        var anomBadge = renderGpsAnomalyBadgeHtml('', v.keterangan);
 
         tr.innerHTML = 
           '<td><strong>' + v.timestamp.substring(11) + '</strong><br><small>' + v.timestamp.substring(0, 10) + '</small></td>' +
-          '<td><span class="status-pill status-approved">' + v.tipeTujuan + '</span></td>' +
+          '<td><span class="status-pill status-approved">' + v.tipeTujuan + '</span>' + anomBadge + '</td>' +
           '<td><strong>' + v.namaAgenToko + '</strong></td>' +
           '<td>' + v.alamat + '<br><small style="color: #64748b;">' + v.keterangan + '</small></td>' +
           '<td>' + foto + '<br><small style="color: #94a3b8; font-size: 0.7rem;">' + v.gps + '</small></td>';
@@ -13263,12 +13453,13 @@ function loadAdminDriverMonitoring() {
         var v = res.data[i];
         var tr = document.createElement('tr');
         var foto = v.fotoUrl ? '<a href="' + v.fotoUrl + '" target="_blank" style="color: #00bfa5; font-weight:700;">Lihat Bukti</a>' : '-';
+        var anomBadge = renderGpsAnomalyBadgeHtml('', v.keterangan);
 
         tr.innerHTML = 
           '<td><strong>' + cleanDisplayText(v.nama) + '</strong><br><small>' + cleanDisplayNip(v.nip) + '</small></td>' +
           '<td><code>' + v.id + '</code></td>' +
           '<td>' + v.timestamp + '</td>' +
-          '<td><span class="status-pill status-approved">' + v.tipeTujuan + '</span></td>' +
+          '<td><span class="status-pill status-approved">' + v.tipeTujuan + '</span>' + anomBadge + '</td>' +
           '<td><strong>' + v.namaAgenToko + '</strong></td>' +
           '<td>' + v.alamat + '<br><small>' + v.keterangan + '</small></td>' +
           '<td>' + foto + '<br><small style="color: #94a3b8;">' + v.gps + '</small></td>';
@@ -13379,6 +13570,7 @@ function loadAdminAttendance(page) {
           statusBadge = '<span class="status-pill status-' + (row.tipe === 'Masuk' ? 'masuk' : 'pulang') + '">' + row.status + '</span>';
         }
         if (row.isOvertimeExceeded) statusBadge += ' <span class="badge-overtime-alert">Lembur &gt;8 Jam</span>';
+        statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
 
         // Action button Buka Kunci Presensi
         var actionAdmin = '-';
@@ -16521,8 +16713,11 @@ function loadMasterKaryawan(page) {
         var codeDisplayHtml = '<code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:700; color:#334155;">' + bCode + '</code>';
         var branchDisplayHtml = '<strong style="color: #0f766e; font-size: 0.85rem;">🏢 ' + bName + '</strong>';
 
+        var cleanNoHp = cleanDisplayPhone(u.noHp || u.phone || u.telepon || '');
+        var hpLineHtml = cleanNoHp ? ('<br><small style="color: #0f766e; font-weight:600;">📱 ' + cleanNoHp + '</small>') : '';
+
         tr.innerHTML = 
-          '<td><strong>' + cleanNama + '</strong><br><small style="color: #64748b;">' + (u.email || cleanUser) + '</small></td>' +
+          '<td><strong>' + cleanNama + '</strong><br><small style="color: #64748b;">' + (u.email || cleanUser) + '</small>' + hpLineHtml + '</td>' +
           '<td><code>' + cleanNip + '</code></td>' +
           '<td>' + tenureObj.badgeHtml + '<div style="font-size:0.75rem; color:#64748b; margin-top:3px; white-space:nowrap;">Masuk: <strong>' + (u.tanggalMasuk || '-') + '</strong></div></td>' +
           '<td><strong>' + (u.departemen || 'Toko') + '</strong></td>' +
@@ -16629,7 +16824,7 @@ function exportKaryawanExcel() {
 
     try {
       var exportData = [
-        ["NIP", "NAMA LENGKAP", "EMAIL / USERNAME", "DEPARTEMEN", "SUB-DEPARTEMEN (JABATAN)", "KODE CABANG", "CABANG / TOKO PENEMPATAN", "TANGGAL MASUK", "LAMA BEKERJA (MASA KERJA)", "STATUS AKUN"]
+        ["NIP", "NAMA LENGKAP", "EMAIL / USERNAME", "NO. HP / WHATSAPP", "DEPARTEMEN", "SUB-DEPARTEMEN (JABATAN)", "KODE CABANG", "CABANG / TOKO PENEMPATAN", "TANGGAL MASUK", "LAMA BEKERJA (MASA KERJA)", "STATUS AKUN"]
       ];
 
       for (var i = 0; i < rawList.length; i++) {
@@ -16655,6 +16850,7 @@ function exportKaryawanExcel() {
           cleanDisplayNip(row.nip),
           cleanDisplayText(row.nama),
           row.email || row.username,
+          cleanDisplayPhone(row.noHp || row.phone || row.telepon || '') || '-',
           row.departemen || 'Toko',
           row.subDepartemen || row.role,
           bCode,
@@ -16667,7 +16863,7 @@ function exportKaryawanExcel() {
 
       var ws = XLSX.utils.aoa_to_sheet(exportData);
       ws['!cols'] = [
-        {wch: 15}, {wch: 26}, {wch: 26}, {wch: 16}, {wch: 24}, {wch: 16}, {wch: 28}, {wch: 16}, {wch: 26}, {wch: 16}
+        {wch: 15}, {wch: 26}, {wch: 26}, {wch: 18}, {wch: 16}, {wch: 24}, {wch: 16}, {wch: 28}, {wch: 16}, {wch: 26}, {wch: 16}
       ];
 
       var wb = XLSX.utils.book_new();
@@ -16739,7 +16935,7 @@ function openEditEmployeeModal(nip) {
   document.getElementById('emp-password').value = '';
   document.getElementById('emp-password').placeholder = 'Kosongkan jika tidak ingin ganti';
   document.getElementById('emp-email').value = emp.email || '';
-  document.getElementById('emp-phone').value = emp.phone || emp.telepon || '';
+  document.getElementById('emp-phone').value = cleanDisplayPhone(emp.noHp || emp.phone || emp.telepon || '');
   document.getElementById('emp-dept').value = emp.departemen || 'Toko';
 
   updateEmpSubDepOptions();
@@ -16827,7 +17023,8 @@ function handleEmployeeFormSubmit(e) {
     username: document.getElementById('emp-username').value,
     password: document.getElementById('emp-password').value,
     email: document.getElementById('emp-email').value,
-    phone: document.getElementById('emp-phone').value,
+    phone: cleanDisplayPhone(document.getElementById('emp-phone').value),
+    noHp: cleanDisplayPhone(document.getElementById('emp-phone').value),
     departemen: document.getElementById('emp-dept').value,
     subDepartemen: document.getElementById('emp-subdep').value,
     cabangId: document.getElementById('emp-cabang').value,
@@ -19123,6 +19320,10 @@ function loadCompanySettingsView() {
     var elEmail = document.getElementById('cfg-company-email');
     if (elEmail) elEmail.value = emailVal;
 
+    var gpsTrustModeVal = String(appState.settings.GPS_TRUST_MODE || 'MONITOR').toUpperCase();
+    var elGpsMode = document.getElementById('cfg-gps-trust-mode');
+    if (elGpsMode) elGpsMode.value = (gpsTrustModeVal === 'STRICT') ? 'STRICT' : 'MONITOR';
+
     var activeLogo = appState.settings.LOGO_URL || appState.settings.COMPANY_LOGO;
     if (!activeLogo) {
       try { activeLogo = localStorage.getItem('gata_company_logo'); } catch (e) {}
@@ -19165,6 +19366,7 @@ function handleSaveCompanySettings(e) {
   var phone = document.getElementById('cfg-company-phone') ? document.getElementById('cfg-company-phone').value.trim() : '';
   if (/^8\d{8,}/.test(phone)) phone = '0' + phone;
   var email = document.getElementById('cfg-company-email') ? document.getElementById('cfg-company-email').value : '';
+  var gpsTrustMode = document.getElementById('cfg-gps-trust-mode') ? document.getElementById('cfg-gps-trust-mode').value : 'MONITOR';
 
   var currentLogo = appState.settings.LOGO_URL || appState.settings.COMPANY_LOGO;
   if (!currentLogo) {
@@ -19176,6 +19378,7 @@ function handleSaveCompanySettings(e) {
     alamatPerusahaan: alamat,
     telpPerusahaan: phone,
     emailPerusahaan: email,
+    gpsTrustMode: gpsTrustMode,
     logoUrl: currentLogo || '',
     companyLogo: currentLogo || ''
   };
@@ -19205,6 +19408,7 @@ function handleSaveCompanySettings(e) {
       appState.settings.COMPANY_ADDRESS = alamat;
       appState.settings.COMPANY_PHONE = phone;
       appState.settings.COMPANY_EMAIL = email;
+      appState.settings.GPS_TRUST_MODE = gpsTrustMode;
       if (res.logoUrl || currentLogo) {
         updateAllCompanyLogos(res.logoUrl || currentLogo);
       }
@@ -19743,6 +19947,8 @@ function simulateLocalBackend(funcName, args, callback) {
               nama: muItem.nama,
               username: muItem.username,
               email: muItem.email,
+              noHp: cleanDisplayPhone(muItem.noHp || muItem.phone || ''),
+              phone: cleanDisplayPhone(muItem.noHp || muItem.phone || ''),
               role: muItem.subDepartemen || muItem.role || 'Karyawan Toko',
               departemen: muItem.departemen || 'Toko',
               subDepartemen: muItem.subDepartemen || 'Karyawan Toko',
@@ -19781,11 +19987,14 @@ function simulateLocalBackend(funcName, args, callback) {
       var nipGenerated = String(bulan) + String(tahun) + "001"; // Format 9 digit: MMYYYY001
 
       if (!window.__mockUsers) window.__mockUsers = {};
+      var regMockHp = cleanDisplayPhone(d.noHp || d.phone || '');
       var regUser = {
         nip: nipGenerated,
         nama: d.nama,
         username: d.username,
         email: d.email,
+        noHp: regMockHp,
+        phone: regMockHp,
         departemen: d.departemen || 'Toko',
         subDepartemen: d.subDepartemen || 'Karyawan Toko',
         role: d.subDepartemen || 'Karyawan Toko',
@@ -19993,6 +20202,17 @@ function simulateLocalBackend(funcName, args, callback) {
       });
     } else if (funcName === 'apiCheckIn') {
       var checkInData = args[0] || {};
+      var mockTrustIn = checkInData.gpsTrust || {};
+      var mockModeIn = String((appState.settings && appState.settings.GPS_TRUST_MODE) || 'MONITOR').toUpperCase();
+      if (mockTrustIn.status === 'MOCK_DETECTED' || mockTrustIn.nativeMock === true) {
+        callback({ success: false, message: "Presensi ditolak! Perangkat terdeteksi menggunakan Fake GPS / Mock Location." });
+        return;
+      }
+      var mockHasAnomIn = (mockTrustIn.status === 'SUSPICIOUS');
+      if (mockHasAnomIn && mockModeIn === 'STRICT') {
+        callback({ success: false, message: "Presensi ditolak oleh Mode Ketat GPS (Anomali lokasi terdeteksi)." });
+        return;
+      }
       var now = new Date();
       var yyyy = now.getFullYear();
       var mm = ('0' + (now.getMonth() + 1)).slice(-2);
@@ -20010,6 +20230,7 @@ function simulateLocalBackend(funcName, args, callback) {
       var statusKehadiran = isGpsOffMock
         ? ('Hadir (Tanpa GPS: ' + (checkInData.keteranganLuarRadius || 'Keterangan Resmi') + ')')
         : (isLuar ? ('Hadir (Luar Radius: ' + checkInData.keteranganLuarRadius + ')') : 'Hadir (Tepat Waktu)');
+      if (mockHasAnomIn) statusKehadiran += ' [⚠️ GPS Anomali]';
       var photoUrl = checkInData.photoBase64 || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&auto=format&fit=crop&q=80';
       var userNipClean = cleanDisplayNip(checkInData.nip || (appState.currentUser ? appState.currentUser.nip : '101998002'));
       var userNamaDisplay = cleanDisplayText(checkInData.nama || (appState.currentUser ? appState.currentUser.nama : 'Siti Rahma'));
@@ -20093,6 +20314,11 @@ function simulateLocalBackend(funcName, args, callback) {
               window.__mockUsers[mu].nama = profData.nama;
               window.__mockUsers[mu].username = profData.username;
               window.__mockUsers[mu].email = profData.email;
+              if (profData.noHp !== undefined || profData.phone !== undefined) {
+                var mHp = cleanDisplayPhone(profData.noHp !== undefined ? profData.noHp : profData.phone);
+                window.__mockUsers[mu].noHp = mHp;
+                window.__mockUsers[mu].phone = mHp;
+              }
             }
           }
         }
@@ -20104,6 +20330,11 @@ function simulateLocalBackend(funcName, args, callback) {
             window.__masterMockUsers[i].nama = profData.nama;
             window.__masterMockUsers[i].username = profData.username;
             window.__masterMockUsers[i].email = profData.email;
+            if (profData.noHp !== undefined || profData.phone !== undefined) {
+              var mHp2 = cleanDisplayPhone(profData.noHp !== undefined ? profData.noHp : profData.phone);
+              window.__masterMockUsers[i].noHp = mHp2;
+              window.__masterMockUsers[i].phone = mHp2;
+            }
             if (profData.password && String(profData.password).trim() !== '') {
               window.__masterMockUsers[i].password = String(profData.password).trim();
             }
@@ -20113,6 +20344,7 @@ function simulateLocalBackend(funcName, args, callback) {
           }
         }
       }
+      var resMockHp = cleanDisplayPhone((profData.noHp !== undefined) ? profData.noHp : (profData.phone !== undefined ? profData.phone : (appState.currentUser ? appState.currentUser.noHp : '')));
       callback({
         success: true,
         message: "Profil dan password Anda berhasil diperbarui ke database!",
@@ -20121,6 +20353,8 @@ function simulateLocalBackend(funcName, args, callback) {
           nama: profData.nama,
           username: profData.username,
           email: profData.email,
+          noHp: resMockHp,
+          phone: resMockHp,
           tanggalLahir: profData.tanggalLahir,
           fotoProfil: profData.fotoProfil || (appState.currentUser ? appState.currentUser.fotoProfil : ''),
           hakAkses: (appState.currentUser ? appState.currentUser.hakAkses : ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'])
@@ -20181,6 +20415,17 @@ function simulateLocalBackend(funcName, args, callback) {
       callback({ success: true, message: "Berhasil menerapkan pakem default hak akses ke SEMUA karyawan!" });
     } else if (funcName === 'apiCheckOut') {
       var outData = args[0] || {};
+      var mockTrustOut = outData.gpsTrust || {};
+      var mockModeOut = String((appState.settings && appState.settings.GPS_TRUST_MODE) || 'MONITOR').toUpperCase();
+      if (mockTrustOut.status === 'MOCK_DETECTED' || mockTrustOut.nativeMock === true) {
+        callback({ success: false, message: "Absen Keluar ditolak! Perangkat terdeteksi menggunakan Fake GPS / Mock Location." });
+        return;
+      }
+      var mockHasAnomOut = (mockTrustOut.status === 'SUSPICIOUS');
+      if (mockHasAnomOut && mockModeOut === 'STRICT') {
+        callback({ success: false, message: "Absen Keluar ditolak oleh Mode Ketat GPS (Anomali lokasi terdeteksi)." });
+        return;
+      }
       var outNip = cleanDisplayNip(outData.nip || (appState.currentUser ? appState.currentUser.nip : ''));
       var outNow = new Date();
       var outDateStr = outNow.toISOString().substring(0, 10);
@@ -20202,6 +20447,7 @@ function simulateLocalBackend(funcName, args, callback) {
       var lemburStr = '0 Jam 00 Menit';
       var outKetMock = String(outData.keteranganLuarRadius || '').trim();
       var outStatusMock = outKetMock ? ('Pulang (Tepat Waktu) [Ket: ' + outKetMock + ']') : 'Tepat Waktu';
+      if (mockHasAnomOut) outStatusMock += ' [⚠️ GPS Anomali]';
       if (foundRec) {
         foundRec.timestampKeluar = fullOutTimestamp;
         foundRec.tipe = 'Pulang';
@@ -20230,7 +20476,12 @@ function simulateLocalBackend(funcName, args, callback) {
         message: "Absen Keluar Berhasil! Terima kasih atas dedikasi Anda."
       });
     } else if (funcName === 'apiSubmitKunjunganDriver') {
-      var kData = args[0];
+      var kData = args[0] || {};
+      var mockTrustKnj = kData.gpsTrust || {};
+      if (mockTrustKnj.status === 'MOCK_DETECTED' || mockTrustKnj.nativeMock === true) {
+        callback({ success: false, message: "Kunjungan ditolak! Perangkat terdeteksi menggunakan Fake GPS / Mock Location." });
+        return;
+      }
       callback({
         success: true,
         message: "Presensi kunjungan di " + kData.namaAgenToko + " berhasil dicatat!",
@@ -20700,7 +20951,8 @@ function simulateLocalBackend(funcName, args, callback) {
           var mNama = item.nama.toLowerCase().indexOf(q) !== -1;
           var mUser = (item.username || '').toLowerCase().indexOf(q) !== -1;
           var mEmail = (item.email || '').toLowerCase().indexOf(q) !== -1;
-          if (!mNip && !mNama && !mUser && !mEmail) return false;
+          var mHp = String(item.noHp || item.phone || '').toLowerCase().indexOf(q) !== -1;
+          if (!mNip && !mNama && !mUser && !mEmail && !mHp) return false;
         }
         return true;
       });
@@ -20819,6 +21071,7 @@ function simulateLocalBackend(funcName, args, callback) {
       if (sData.alamatPerusahaan) appState.settings.COMPANY_ADDRESS = sData.alamatPerusahaan;
       if (sData.telpPerusahaan) appState.settings.COMPANY_PHONE = sData.telpPerusahaan;
       if (sData.emailPerusahaan) appState.settings.COMPANY_EMAIL = sData.emailPerusahaan;
+      if (sData.gpsTrustMode) appState.settings.GPS_TRUST_MODE = sData.gpsTrustMode;
       var newLogo = sData.logoUrl || sData.companyLogo;
       if (newLogo) {
         appState.settings.LOGO_URL = newLogo;
@@ -21120,6 +21373,9 @@ function simulateLocalBackend(funcName, args, callback) {
           if (window.__masterMockUsers[i].nip === empD.nip) {
             window.__masterMockUsers[i].nama = empD.nama;
             window.__masterMockUsers[i].email = empD.email;
+            var mockEmpHp = cleanDisplayPhone(empD.phone !== undefined ? empD.phone : (empD.noHp !== undefined ? empD.noHp : (window.__masterMockUsers[i].noHp || '')));
+            window.__masterMockUsers[i].phone = mockEmpHp;
+            window.__masterMockUsers[i].noHp = mockEmpHp;
             window.__masterMockUsers[i].departemen = empD.departemen;
             window.__masterMockUsers[i].subDepartemen = empD.subDepartemen;
             window.__masterMockUsers[i].role = empD.subDepartemen;
@@ -21137,7 +21393,8 @@ function simulateLocalBackend(funcName, args, callback) {
           nama: empD.nama,
           username: empD.username || newNip,
           email: empD.email,
-          phone: empD.phone,
+          phone: cleanDisplayPhone(empD.phone || empD.noHp || ''),
+          noHp: cleanDisplayPhone(empD.phone || empD.noHp || ''),
           departemen: empD.departemen,
           subDepartemen: empD.subDepartemen,
           role: empD.subDepartemen,
