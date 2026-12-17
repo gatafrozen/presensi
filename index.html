@@ -7271,7 +7271,7 @@ body {
               </div>
 
               <div id="branch-map-picker" class="branch-map-container" style="height: 300px; width: 100%; border-radius: 12px; margin-top: 8px;"></div>
-              <small class="help-text">Klik di mana saja pada peta atau geser pin marker untuk menentukan titik koordinat cabang. Latitude &amp; Longitude otomatis terisi.</small>
+              <small class="help-text">Klik di mana saja pada peta atau geser pin marker untuk menentukan titik koordinat cabang. Lingkaran teal pada peta menunjukkan zona radius presensi aktif (<span id="branch-map-radius-label">100</span>m). Latitude &amp; Longitude otomatis terisi.</small>
             </div>
 
             <div class="form-row">
@@ -7402,6 +7402,17 @@ body {
               <div class="form-group">
                 <label for="cfg-company-email">Email Resmi Perusahaan</label>
                 <input type="email" id="cfg-company-email" class="form-control" placeholder="Contoh: info@gataemployee.com">
+              </div>
+              <div class="form-group">
+                <label for="cfg-gps-radius">Batas Radius Presensi Toko (Meter)</label>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                  <input type="number" id="cfg-gps-radius" class="form-control" min="20" max="1000" step="5" value="100" style="max-width: 140px;" required>
+                  <button type="button" class="btn-secondary" onclick="setCfgRadiusPreset(50)" style="padding: 6px 10px; font-size: 0.76rem;">50m</button>
+                  <button type="button" class="btn-secondary" onclick="setCfgRadiusPreset(100)" style="padding: 6px 10px; font-size: 0.76rem;">100m</button>
+                  <button type="button" class="btn-secondary" onclick="setCfgRadiusPreset(150)" style="padding: 6px 10px; font-size: 0.76rem;">150m</button>
+                  <button type="button" class="btn-secondary" onclick="setCfgRadiusPreset(200)" style="padding: 6px 10px; font-size: 0.76rem;">200m</button>
+                </div>
+                <small style="display: block; margin-top: 4px; color: #64748b; font-size: 0.76rem;">Rekomendasi <strong>100–150 meter</strong> untuk toko/ruko indoor agar toleran terhadap pantulan sinyal GPS.</small>
               </div>
               <div class="form-group">
                 <label for="cfg-gps-trust-mode">Mode Keamanan GPS (Trust Location)</label>
@@ -8992,7 +9003,7 @@ var appState = {
   activeShift: 'Pagi', // Pagi, Midle, Sore, Full
   todayAttendance: null,
   timerInterval: null,
-  currentGps: { lat: 0, lon: 0, accuracy: 0 },
+  currentGps: { lat: 0, lon: 0, accuracy: 0, updatedAtMs: 0 },
   gpsSampleHistory: [],
   gpsTrust: { trustScore: 100, status: 'TRUSTED', flags: [], nativeMock: null, sampleCount: 0 },
   cameraStream: null,
@@ -9722,8 +9733,45 @@ function setupEventListeners() {
 }
 
 // ============================================================================
-// BATCH 43 + BATCH 70: GPS RIIL PERANGKAT & ENGINE TRUST LOCATION MULTI-LAYER
+// BATCH 43 + BATCH 70 + BATCH 74: GPS RIIL, SMART BEST-ACCURACY LOCK & TRUST LOCATION
 // ============================================================================
+function getEffectiveAllowedRadiusMeters() {
+  var s = appState.settings || {};
+  var raw = parseInt(s.RADIUS_METER || s.GPS_RADIUS_METERS, 10);
+  if (isNaN(raw) || raw <= 0) return 100;
+  if (raw === 30 && String(s.RADIUS_CUSTOM_SET || '') !== '1') return 100;
+  return Math.min(1000, Math.max(20, raw));
+}
+
+function shouldAcceptGpsUpdate(pos, isManualForce) {
+  if (!pos || !pos.coords) return false;
+  var newLat = Number(pos.coords.latitude) || 0;
+  var newLon = Number(pos.coords.longitude) || 0;
+  if (newLat === 0 && newLon === 0) return false;
+  if (isManualForce) return true;
+
+  var prev = appState.currentGps || {};
+  if (!prev.lat || prev.lat === 0) return true;
+
+  var newAcc = Number(pos.coords.accuracy) || 0;
+  var prevAcc = Number(prev.accuracy) || 0;
+  var ageMs = Date.now() - (Number(prev.updatedAtMs) || 0);
+
+  if (prevAcc > 0 && prevAcc <= 60 && ageMs < 45000) {
+    if (newAcc > 120) return false;
+    if (newAcc > prevAcc * 2.5 && newAcc > 65) return false;
+  }
+  return true;
+}
+
+function applyPosToAppStateGps(pos) {
+  if (!pos || !pos.coords) return;
+  appState.currentGps.lat = pos.coords.latitude;
+  appState.currentGps.lon = pos.coords.longitude;
+  appState.currentGps.accuracy = pos.coords.accuracy || 10;
+  appState.currentGps.updatedAtMs = Date.now();
+}
+
 function readNativeTrustLocationStatus() {
   var result = { isMockLocation: null, isTrusted: null, provider: 'web_geolocation' };
   try {
@@ -9865,16 +9913,16 @@ function requestAndroidGpsPermission(forcePrompt) {
   navigator.geolocation.getCurrentPosition(
     function(pos) {
       if (pos && pos.coords) {
-        appState.currentGps.lat = pos.coords.latitude;
-        appState.currentGps.lon = pos.coords.longitude;
-        appState.currentGps.accuracy = pos.coords.accuracy || 10;
+        if (shouldAcceptGpsUpdate(pos, Boolean(forcePrompt))) {
+          applyPosToAppStateGps(pos);
+        }
         var trustRes = recordGpsSampleAndEvaluateTrust(pos);
 
         if (banner) banner.style.display = 'none';
 
         var wmGps = document.getElementById('wm-gps');
         if (wmGps) {
-          wmGps.innerText = 'GPS: ' + pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+          wmGps.innerText = 'GPS: ' + appState.currentGps.lat.toFixed(6) + ', ' + appState.currentGps.lon.toFixed(6);
         }
 
         updateGpsStatusBadge();
@@ -9883,8 +9931,10 @@ function requestAndroidGpsPermission(forcePrompt) {
         if (trustRes && trustRes.status === 'MOCK_DETECTED') {
           showToast("Fake GPS / Mock Location terdeteksi pada perangkat Anda! Harap nonaktifkan aplikasi lokasi palsu.", "error");
         } else if (forcePrompt) {
-          showToast("Lokasi fisik HP berhasil terkunci riil: Lat " + pos.coords.latitude.toFixed(5) + ", Lon " + pos.coords.longitude.toFixed(5) + " (±" + Math.round(pos.coords.accuracy || 10) + "m)", "success");
-          playSuccessChime();
+          var lockedAcc = Math.round(appState.currentGps.accuracy || pos.coords.accuracy || 10);
+          var msgSuffix = (lockedAcc > 150) ? " (Sinyal buram/Perkiraan — pastikan izin 'Lokasi Tepat/Precise' aktif di HP)" : "";
+          showToast("Lokasi fisik HP terkunci: Lat " + appState.currentGps.lat.toFixed(5) + ", Lon " + appState.currentGps.lon.toFixed(5) + " (±" + lockedAcc + "m)" + msgSuffix, (lockedAcc > 150 ? "warning" : "success"));
+          if (lockedAcc <= 150) playSuccessChime();
         }
       }
     },
@@ -9929,14 +9979,15 @@ function watchUserLocation() {
     navigator.geolocation.watchPosition(
       function(pos) {
         if (pos && pos.coords) {
-          appState.currentGps.lat = pos.coords.latitude;
-          appState.currentGps.lon = pos.coords.longitude;
-          appState.currentGps.accuracy = pos.coords.accuracy;
           recordGpsSampleAndEvaluateTrust(pos);
+          if (!shouldAcceptGpsUpdate(pos, false)) {
+            return;
+          }
+          applyPosToAppStateGps(pos);
 
           var wmGps = document.getElementById('wm-gps');
           if (wmGps) {
-            wmGps.innerText = 'GPS: ' + pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+            wmGps.innerText = 'GPS: ' + appState.currentGps.lat.toFixed(6) + ', ' + appState.currentGps.lon.toFixed(6);
           }
           var banner = document.getElementById('gps-permission-banner');
           if (banner) banner.style.display = 'none';
@@ -10031,8 +10082,7 @@ function updateGpsStatusBadge() {
   var bLat = sanitizeCoordinate(userBranch.latitude, 'lat');
   var bLon = sanitizeCoordinate(userBranch.longitude, 'lon');
   var rawDist = calcHaversineMeters(appState.currentGps.lat, appState.currentGps.lon, bLat, bLon);
-  var maxRadius = parseInt(appState.settings.RADIUS_METER, 10) || 30;
-  var allowedRadius = Math.max(maxRadius, 100);
+  var allowedRadius = getEffectiveAllowedRadiusMeters();
 
   // Toleransi deviasi akurasi sensor GPS perangkat di dalam ruangan toko (indoor buffer)
   var effectiveDist = Math.max(0, rawDist - Math.round(accuracy * 0.8));
@@ -10042,7 +10092,8 @@ function updateGpsStatusBadge() {
     text.innerText = "Radius Aman Toko: " + rawDist + "m dari " + userBranch.nama + " (Batas Max " + allowedRadius + "m)";
   } else {
     badge.className = "gps-status-bar out-range";
-    text.innerText = "Di Luar Radius: " + rawDist + "m dari " + userBranch.nama + " (Batas Max " + allowedRadius + "m)";
+    var approxHint = (accuracy > 150) ? " — Sinyal buram (±" + accuracy + "m): pastikan izin 'Lokasi Tepat (Precise)' aktif!" : "";
+    text.innerText = "Di Luar Radius: " + rawDist + "m dari " + userBranch.nama + " (Batas Max " + allowedRadius + "m)" + approxHint;
   }
   if (typeof prefetchReverseGeocode === 'function') {
     prefetchReverseGeocode(appState.currentGps.lat, appState.currentGps.lon);
@@ -10051,6 +10102,10 @@ function updateGpsStatusBadge() {
   var knjModalEl = document.getElementById('modal-kunjungan-driver');
   if (knjModalEl && knjModalEl.classList.contains('active') && typeof syncVisitModalAutoGps === 'function') {
     syncVisitModalAutoGps();
+  }
+  var tabCabangEl = document.getElementById('tab-cabang');
+  if (tabCabangEl && tabCabangEl.classList.contains('active') && typeof loadBranchesAdmin === 'function') {
+    loadBranchesAdmin();
   }
 }
 
@@ -10092,14 +10147,14 @@ function updateCameraModalGpsUI() {
   var bLat = sanitizeCoordinate(userBranch.latitude, 'lat');
   var bLon = sanitizeCoordinate(userBranch.longitude, 'lon');
   var rawDist = calcHaversineMeters(rawLat, rawLon, bLat, bLon);
-  var maxRadius = parseInt(appState.settings.RADIUS_METER, 10) || 30;
-  var allowedRadius = Math.max(maxRadius, 100);
+  var allowedRadius = getEffectiveAllowedRadiusMeters();
   var effectiveDist = Math.max(0, rawDist - Math.round(accRound * 0.8));
 
   if (effectiveDist <= allowedRadius) {
     elBranch.innerHTML = '<span style="color:#059669; font-weight:700;">Radius Aman (' + rawDist + 'm / Max ' + allowedRadius + 'm) &bull; ' + targetPrefix + userBranch.nama + '</span>';
   } else {
-    elBranch.innerHTML = '<span style="color:#dc2626; font-weight:700;">Di Luar Radius (' + rawDist + 'm / Max ' + allowedRadius + 'm) &bull; ' + targetPrefix + userBranch.nama + '</span>';
+    var camApproxHint = (accRound > 150) ? '<br><small style="color:#b45309; font-weight:600;">⚠️ Akurasi ±' + accRound + 'm rendah (aktifkan izin Lokasi Tepat/Precise di HP)</small>' : '';
+    elBranch.innerHTML = '<span style="color:#dc2626; font-weight:700;">Di Luar Radius (' + rawDist + 'm / Max ' + allowedRadius + 'm) &bull; ' + targetPrefix + userBranch.nama + '</span>' + camApproxHint;
   }
 }
 
@@ -10182,8 +10237,7 @@ function getUserBranchObject() {
       var cLat = sanitizeCoordinate(closest.latitude, 'lat');
       var cLon = sanitizeCoordinate(closest.longitude, 'lon');
       var closestD = calcHaversineMeters(uLat, uLon, cLat, cLon);
-      var maxRad = parseInt(appState.settings.RADIUS_METER, 10) || 30;
-      var indoorRad = Math.max(maxRad, 100);
+      var indoorRad = getEffectiveAllowedRadiusMeters();
       var acc = Math.round(appState.currentGps.accuracy || 0);
       if ((closestD - Math.round(acc * 0.8)) <= indoorRad) {
         return closest;
@@ -12172,10 +12226,12 @@ function openCameraModal(actionType) {
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(function(pos) {
       if (pos && pos.coords) {
-        var cLat = sanitizeCoordinate(pos.coords.latitude, 'lat');
-        var cLon = sanitizeCoordinate(pos.coords.longitude, 'lon');
-        var cAcc = pos.coords.accuracy || 10;
-        appState.currentGps = { lat: cLat, lon: cLon, accuracy: cAcc };
+        if (shouldAcceptGpsUpdate(pos, false)) {
+          var cLat = sanitizeCoordinate(pos.coords.latitude, 'lat');
+          var cLon = sanitizeCoordinate(pos.coords.longitude, 'lon');
+          var cAcc = pos.coords.accuracy || 10;
+          appState.currentGps = { lat: cLat, lon: cLon, accuracy: cAcc, updatedAtMs: Date.now() };
+        }
         recordGpsSampleAndEvaluateTrust(pos);
         updateGpsStatusBadge();
         updateCameraModalGpsUI();
@@ -12606,15 +12662,15 @@ function processAttendancePhotoCaptured(base64Data) {
     var banner = document.getElementById('gps-permission-banner');
     if (banner) banner.style.display = 'flex';
     appState.pendingPhotoBase64 = base64Data;
-    var maxRad = parseInt(appState.settings.RADIUS_METER, 10) || 30;
+    var maxRad = getEffectiveAllowedRadiusMeters();
     openModalLuarRadius(0, maxRad, appState.isAttendanceAction, base64Data);
     return;
   }
 
   // Cek geofencing dengan koordinat riil perangkat & radius toko penugasan
   var branchObj = getUserBranchObject();
-  var maxRadius = parseInt(appState.settings.RADIUS_METER, 10) || 30;
-  var allowedRadius = Math.max(maxRadius, 100);
+  var allowedRadius = getEffectiveAllowedRadiusMeters();
+  var maxRadius = allowedRadius;
   var dist = 0;
   var effectiveDist = 0;
   if (branchObj && branchObj.latitude) {
@@ -13116,8 +13172,7 @@ function syncVisitModalAutoGps() {
     var bLon = sanitizeCoordinate(nearest.longitude, 'lon');
     rawDist = calcHaversineMeters(appState.currentGps.lat, appState.currentGps.lon, bLat, bLon);
     var acc = Math.round(appState.currentGps.accuracy || 0);
-    var maxRad = parseInt(appState.settings.RADIUS_METER, 10) || 30;
-    var allowedRad = Math.max(maxRad, 100);
+    var allowedRad = getEffectiveAllowedRadiusMeters();
     inRadius = (Math.max(0, rawDist - Math.round(acc * 0.8)) <= allowedRad);
   }
 
@@ -19533,6 +19588,9 @@ function loadCompanySettingsView() {
     var elEmail = document.getElementById('cfg-company-email');
     if (elEmail) elEmail.value = emailVal;
 
+    var elRadius = document.getElementById('cfg-gps-radius');
+    if (elRadius) elRadius.value = getEffectiveAllowedRadiusMeters();
+
     var gpsTrustModeVal = String(appState.settings.GPS_TRUST_MODE || 'MONITOR').toUpperCase();
     var elGpsMode = document.getElementById('cfg-gps-trust-mode');
     if (elGpsMode) elGpsMode.value = (gpsTrustModeVal === 'STRICT') ? 'STRICT' : 'MONITOR';
@@ -19572,6 +19630,11 @@ function handleLogoFileSelect(event) {
   reader.readAsDataURL(file);
 }
 
+function setCfgRadiusPreset(meters) {
+  var el = document.getElementById('cfg-gps-radius');
+  if (el) el.value = Math.min(1000, Math.max(20, parseInt(meters, 10) || 100));
+}
+
 function handleSaveCompanySettings(e) {
   e.preventDefault();
   var nama = document.getElementById('cfg-company-name').value;
@@ -19579,6 +19642,8 @@ function handleSaveCompanySettings(e) {
   var phone = document.getElementById('cfg-company-phone') ? document.getElementById('cfg-company-phone').value.trim() : '';
   if (/^8\d{8,}/.test(phone)) phone = '0' + phone;
   var email = document.getElementById('cfg-company-email') ? document.getElementById('cfg-company-email').value : '';
+  var rawRadius = document.getElementById('cfg-gps-radius') ? parseInt(document.getElementById('cfg-gps-radius').value, 10) : 100;
+  var gpsRadius = isNaN(rawRadius) ? 100 : Math.min(1000, Math.max(20, rawRadius));
   var gpsTrustMode = document.getElementById('cfg-gps-trust-mode') ? document.getElementById('cfg-gps-trust-mode').value : 'MONITOR';
 
   var currentLogo = appState.settings.LOGO_URL || appState.settings.COMPANY_LOGO;
@@ -19591,6 +19656,7 @@ function handleSaveCompanySettings(e) {
     alamatPerusahaan: alamat,
     telpPerusahaan: phone,
     emailPerusahaan: email,
+    gpsRadius: gpsRadius,
     gpsTrustMode: gpsTrustMode,
     logoUrl: currentLogo || '',
     companyLogo: currentLogo || ''
@@ -19621,7 +19687,12 @@ function handleSaveCompanySettings(e) {
       appState.settings.COMPANY_ADDRESS = alamat;
       appState.settings.COMPANY_PHONE = phone;
       appState.settings.COMPANY_EMAIL = email;
+      appState.settings.RADIUS_METER = String(gpsRadius);
+      appState.settings.GPS_RADIUS_METERS = String(gpsRadius);
+      appState.settings.RADIUS_CUSTOM_SET = '1';
       appState.settings.GPS_TRUST_MODE = gpsTrustMode;
+      if (typeof updateBranchMapRadiusCircle === 'function') updateBranchMapRadiusCircle();
+      if (typeof updateGpsStatusBadge === 'function') updateGpsStatusBadge();
       if (res.logoUrl || currentLogo) {
         updateAllCompanyLogos(res.logoUrl || currentLogo);
       }
@@ -19698,6 +19769,31 @@ function triggerManualBackup() {
 // ============================================================================
 var branchMapInstance = null;
 var branchMapMarker = null;
+var branchMapRadiusCircle = null;
+
+function updateBranchMapRadiusCircle(latArg, lonArg) {
+  var radMeters = getEffectiveAllowedRadiusMeters();
+  var lblEl = document.getElementById('branch-map-radius-label');
+  if (lblEl) lblEl.innerText = radMeters;
+  if (!branchMapInstance || typeof L === 'undefined') return;
+
+  var lat = (latArg !== undefined && latArg !== null) ? parseFloat(latArg) : (branchMapMarker ? branchMapMarker.getLatLng().lat : parseFloat(document.getElementById('branch-lat').value));
+  var lon = (lonArg !== undefined && lonArg !== null) ? parseFloat(lonArg) : (branchMapMarker ? branchMapMarker.getLatLng().lng : parseFloat(document.getElementById('branch-lon').value));
+  if (isNaN(lat) || isNaN(lon)) return;
+
+  if (!branchMapRadiusCircle) {
+    branchMapRadiusCircle = L.circle([lat, lon], {
+      radius: radMeters,
+      color: '#0d9488',
+      fillColor: '#14b8a6',
+      fillOpacity: 0.16,
+      weight: 2
+    }).addTo(branchMapInstance);
+  } else {
+    branchMapRadiusCircle.setLatLng([lat, lon]);
+    branchMapRadiusCircle.setRadius(radMeters);
+  }
+}
 
 function initBranchMapPicker() {
   var mapContainer = document.getElementById('branch-map-picker');
@@ -19718,12 +19814,14 @@ function initBranchMapPicker() {
     }).addTo(branchMapInstance);
 
     branchMapMarker = L.marker([curLat, curLon], { draggable: true }).addTo(branchMapInstance);
+    updateBranchMapRadiusCircle(curLat, curLon);
 
     // Sekali klik pada peta langsung update koordinat
     branchMapInstance.on('click', function(e) {
       var lat = e.latlng.lat.toFixed(6);
       var lon = e.latlng.lng.toFixed(6);
       branchMapMarker.setLatLng(e.latlng);
+      updateBranchMapRadiusCircle(lat, lon);
       document.getElementById('branch-lat').value = lat;
       document.getElementById('branch-lon').value = lon;
       showToast("Koordinat dipilih: " + lat + ", " + lon, "info");
@@ -19733,6 +19831,7 @@ function initBranchMapPicker() {
       var pos = branchMapMarker.getLatLng();
       var lat = pos.lat.toFixed(6);
       var lon = pos.lng.toFixed(6);
+      updateBranchMapRadiusCircle(lat, lon);
       document.getElementById('branch-lat').value = lat;
       document.getElementById('branch-lon').value = lon;
       showToast("Pin digeser ke: " + lat + ", " + lon, "info");
@@ -19741,6 +19840,7 @@ function initBranchMapPicker() {
     branchMapInstance.invalidateSize();
     branchMapInstance.setView([curLat, curLon], 14);
     if (branchMapMarker) branchMapMarker.setLatLng([curLat, curLon]);
+    updateBranchMapRadiusCircle(curLat, curLon);
   }
 }
 
@@ -19764,6 +19864,7 @@ function searchBranchLocation() {
         if (branchMapInstance && branchMapMarker) {
           branchMapInstance.setView([lat, lon], 18);
           branchMapMarker.setLatLng([lat, lon]);
+          updateBranchMapRadiusCircle(lat, lon);
         }
         showToast("Lokasi ditemukan: " + (data[0].display_name ? data[0].display_name.substring(0, 35) + "..." : query), 'success');
       } else {
@@ -19785,6 +19886,7 @@ function zoomToStoreLevel() {
   }
   branchMapInstance.setView([lat, lon], 18);
   if (branchMapMarker) branchMapMarker.setLatLng([lat, lon]);
+  updateBranchMapRadiusCircle(lat, lon);
   showToast("Peta di-zoom ke Zoom Level 18 (Level Toko/Gedung Sangat Akurat)", 'info');
 }
 
@@ -19810,6 +19912,7 @@ function resetBranchForm() {
   if (branchMapInstance && branchMapMarker) {
     branchMapInstance.setView([defaultLat, defaultLon], 14);
     branchMapMarker.setLatLng([defaultLat, defaultLon]);
+    updateBranchMapRadiusCircle(defaultLat, defaultLon);
   }
   showToast("Form dikosongkan. Silakan isi data untuk Tambah Cabang Baru.", 'info');
 }
@@ -19833,6 +19936,7 @@ function getCurrentLocationForBranch() {
     if (branchMapInstance && branchMapMarker) {
       branchMapInstance.setView([lat, lon], 18);
       branchMapMarker.setLatLng([lat, lon]);
+      updateBranchMapRadiusCircle(lat, lon);
     }
     showToast("Lokasi GPS berhasil diambil (Zoom 18): " + lat + ", " + lon, 'success');
   }, function(err) {
@@ -19844,6 +19948,7 @@ function getCurrentLocationForBranch() {
       if (branchMapInstance && branchMapMarker) {
         branchMapInstance.setView([lat, lon], 18);
         branchMapMarker.setLatLng([lat, lon]);
+        updateBranchMapRadiusCircle(lat, lon);
       }
       showToast("Menggunakan koordinat GPS perangkat aktif: " + lat + ", " + lon, 'success');
     } else {
@@ -19866,6 +19971,15 @@ function loadBranchesAdmin() {
     var safeQr = (b.qrCode || b.nama).replace(/'/g, "\\'");
     var displayId = b.id || ('CAB-' + String(i + 1).padStart(3, '0'));
 
+    var hasAdminGps = Boolean(appState.currentGps && appState.currentGps.lat && appState.currentGps.lat !== 0);
+    var adminDistHtml = '';
+    if (hasAdminGps && (sLat !== 0 || sLon !== 0)) {
+      var adminDistM = calcHaversineMeters(appState.currentGps.lat, appState.currentGps.lon, sLat, sLon);
+      var allowedBranchRad = getEffectiveAllowedRadiusMeters();
+      var distColor = (adminDistM <= allowedBranchRad) ? '#047857' : '#b45309';
+      adminDistHtml = '<div style="margin-top:4px; font-size:0.72rem; font-weight:700; color:' + distColor + ';">📏 Jarak dari GPS Anda: ' + adminDistM + 'm</div>';
+    }
+
     var tr = document.createElement('tr');
     tr.innerHTML = 
       '<td><code>' + displayId + '</code></td>' +
@@ -19878,7 +19992,7 @@ function loadBranchesAdmin() {
       '<td>' +
         '<div class="badge-gps-coord">' +
           '<span>📍 ' + sLat.toFixed(6) + ', ' + sLon.toFixed(6) + '</span>' +
-        '</div>' +
+        '</div>' + adminDistHtml +
       '</td>' +
       '<td style="text-align: center;">' +
         '<div class="branch-action-row">' +
@@ -19910,6 +20024,7 @@ function selectBranchToMap(id, lat, lon, nama, alamat) {
   if (branchMapInstance && branchMapMarker) {
     branchMapInstance.setView([cleanLat, cleanLon], 18);
     branchMapMarker.setLatLng([cleanLat, cleanLon]);
+    updateBranchMapRadiusCircle(cleanLat, cleanLon);
   }
   showToast("Cabang " + nama + " dipilih di peta (Zoom Level 18).", 'info');
 }
@@ -20096,7 +20211,7 @@ function simulateLocalBackend(funcName, args, callback) {
           COMPANY_PHONE: "085138043168",
           COMPANY_EMAIL: "admin@gatafrozen.com",
           EMAIL_PERUSAHAAN: "admin@gatafrozen.com",
-          RADIUS_METER: "30",
+          RADIUS_METER: "100",
           LIST_SHIFT: "Pagi,Sore,Malam,Full"
         },
         branches: [
@@ -21308,6 +21423,11 @@ function simulateLocalBackend(funcName, args, callback) {
       if (sData.alamatPerusahaan) appState.settings.COMPANY_ADDRESS = sData.alamatPerusahaan;
       if (sData.telpPerusahaan) appState.settings.COMPANY_PHONE = sData.telpPerusahaan;
       if (sData.emailPerusahaan) appState.settings.COMPANY_EMAIL = sData.emailPerusahaan;
+      if (sData.gpsRadius !== undefined && sData.gpsRadius !== null) {
+        appState.settings.RADIUS_METER = String(sData.gpsRadius);
+        appState.settings.GPS_RADIUS_METERS = String(sData.gpsRadius);
+        appState.settings.RADIUS_CUSTOM_SET = '1';
+      }
       if (sData.gpsTrustMode) appState.settings.GPS_TRUST_MODE = sData.gpsTrustMode;
       var newLogo = sData.logoUrl || sData.companyLogo;
       if (newLogo) {
