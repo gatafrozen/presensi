@@ -46,9 +46,16 @@
   --accent-red: #ef4444;
   --accent-red-light: #fee2e2;
 
-  --bg-page: #f8fafc;
+  --bg-page: #f1f5f9;
   --bg-surface: #ffffff;
-  --bg-surface-glass: rgba(255, 255, 255, 0.88);
+  --bg-surface-glass: rgba(255, 255, 255, 0.78);
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.68) 100%);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --glass-border-subtle: rgba(148, 163, 184, 0.24);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
   --text-main: #0f172a;
   --text-muted: #64748b;
@@ -70,7 +77,7 @@
   --shadow-glow-teal: 0 0 25px rgba(16, 185, 129, 0.35);
   --shadow-glow-orange: 0 0 25px rgba(249, 115, 22, 0.35);
 
-  --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after {
@@ -3010,7 +3017,8 @@ body {
     margin: 12mm 15mm;
   }
   body { 
-    background-color: #ffffff !important; 
+    background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important; 
     font-size: 10pt;
   }
@@ -3021,7 +3029,7 @@ body {
   #staff-subtab-presensi, #staff-subtab-riwayat, .user-hero-card {
     display: none !important;
   }
-  .card-glass { box-shadow: none !important; border: none !important; padding: 0 !important; }
+  .card-glass { background: #ffffff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
   .table-responsive { overflow: visible !important; }
   .data-table th, .data-table td {
     border: 1px solid #cbd5e1 !important;
@@ -5390,6 +5398,285 @@ body {
   border: 1px solid #a7f3d0;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   BATCH 75: GLASSY DASHBOARD & LOGIN (DESKTOP + MOBILE) + SMOOTH TRANSITIONS
+   ========================================================================== */
+body {
+  background-color: #eef4f7;
+  background-image:
+    radial-gradient(at 8% 10%, rgba(16, 185, 129, 0.16) 0px, transparent 48%),
+    radial-gradient(at 92% 14%, rgba(249, 115, 22, 0.13) 0px, transparent 46%),
+    radial-gradient(at 78% 85%, rgba(14, 165, 233, 0.12) 0px, transparent 52%),
+    radial-gradient(at 15% 88%, rgba(20, 184, 166, 0.11) 0px, transparent 50%),
+    linear-gradient(160deg, #f8fafc 0%, #eff6f5 52%, #f4f7fb 100%);
+  background-attachment: fixed;
+}
+
+/* Header Glassy Frosted Bar */
+.app-header {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+}
+
+.live-clock-badge,
+.user-profile-badge {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(203, 213, 225, 0.55);
+  box-shadow: var(--glass-highlight), 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: var(--transition-fast);
+}
+
+.user-profile-badge:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-1px);
+  box-shadow: var(--glass-highlight), 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+/* Glassy Cards (Dashboard Staf, Admin, Auth & Info) */
+.card-glass,
+.metric-card,
+.timer-card,
+.filter-card,
+.user-hero-card,
+.auth-card,
+.portal-info-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth), background 0.28s var(--ease-smooth), border-color 0.28s var(--ease-smooth);
+}
+
+.metric-card:hover,
+.metric-card-clickable:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.8) 100%);
+  box-shadow: var(--glass-highlight), 0 16px 34px -8px rgba(15, 23, 42, 0.12);
+}
+
+.metric-card-clickable:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+/* Glassy Login / Auth Portal (Desktop & Mobile) */
+.portal-announcement-banner {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.86), rgba(30, 41, 59, 0.78));
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.2);
+}
+
+.auth-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.6), rgba(249, 115, 22, 0.6), transparent);
+  pointer-events: none;
+}
+
+.auth-admin-help-box,
+.portal-quick-credentials {
+  background: rgba(248, 250, 252, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(203, 213, 225, 0.65);
+}
+
+.form-control {
+  background-color: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(203, 213, 225, 0.78);
+  transition: border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
+}
+
+.form-control:focus {
+  background-color: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16), 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+/* Glassy Sidebar Admin (Desktop) */
+.admin-sidebar {
+  background: linear-gradient(180deg, rgba(7, 31, 24, 0.9) 0%, rgba(4, 20, 15, 0.84) 100%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(167, 243, 208, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 36px -8px rgba(4, 20, 15, 0.34);
+}
+
+.admin-sidebar .nav-tab {
+  transition: background-color 0.24s var(--ease-smooth), color 0.24s var(--ease-smooth), transform 0.24s var(--ease-smooth), border-color 0.24s var(--ease-smooth);
+}
+
+.admin-sidebar .nav-tab.active {
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.28), rgba(249, 115, 22, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.22);
+}
+
+/* Glassy Staff Sub-Tabs */
+.staff-tabs-container {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  gap: 6px;
+  box-shadow: var(--glass-highlight), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+}
+
+.staff-nav-btn {
+  border-radius: var(--radius-md);
+  transition: all 0.25s var(--ease-smooth);
+}
+
+.staff-nav-btn.active {
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.95), rgba(224, 242, 254, 0.9));
+  color: #0f766e;
+  border-bottom: none;
+  box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.22), inset 0 0 0 1px rgba(16, 185, 129, 0.22);
+}
+
+/* Glassy Modals (kecuali layar kamera fullscreen oranye) */
+.modal-overlay {
+  background-color: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  transition: opacity 0.25s var(--ease-smooth);
+}
+
+.modal-overlay:not(.modal-camera-flp) .modal-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.28);
+  animation: modalPop 0.3s var(--ease-smooth);
+}
+
+/* Glassy Mobile Bottom Navigation Bar */
+.mobile-bottom-nav {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  border-top: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08);
+}
+
+.bottom-nav-item {
+  border-radius: 12px;
+  transition: transform 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth);
+}
+
+.bottom-nav-item.active {
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.bottom-nav-item:active {
+  transform: scale(0.94);
+}
+
+/* Micro-interactions tombol & shift cards */
+.btn-primary,
+.btn-primary-block,
+.btn-primary-lg,
+.btn-secondary,
+.btn-absen-card,
+.shift-pill {
+  transition: transform 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+}
+
+.btn-primary:active,
+.btn-primary-block:active,
+.btn-secondary:active,
+.btn-absen-card:active,
+.shift-pill:active,
+.staff-nav-btn:active {
+  transform: scale(0.97);
+}
+
+/* Animasi Perpindahan Halus (Portal, Tab Admin, Sub-Tab Staf, Auth Form) */
+@keyframes gataPanelReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-tab-content.active,
+.auth-form.active,
+.is-tab-entering,
+.is-view-entering {
+  animation: gataPanelReveal 0.32s var(--ease-smooth) both;
+}
+
+/* Optimasi Glassy & Drawer Mobile (<= 990px & <= 768px) */
+@media (max-width: 990px) {
+  .admin-sidebar {
+    background: rgba(15, 23, 42, 0.88) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+    transition: transform 0.34s var(--ease-smooth) !important;
+  }
+
+  .sidebar-backdrop {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity 0.28s var(--ease-smooth);
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .card-glass,
+  .metric-card,
+  .timer-card,
+  .filter-card,
+  .user-hero-card,
+  .auth-card,
+  .portal-info-card {
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+  }
+
+  .auth-card {
+    padding: 22px 16px;
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 </style>
 
 </head>
@@ -5540,6 +5827,11 @@ body {
             <div class="form-group">
               <label for="reg-no-hp">Nomor HP / WhatsApp <span style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opsional)</span></label>
               <input type="tel" id="reg-no-hp" class="form-control" placeholder="Contoh: 081234567890" inputmode="numeric">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-alamat">Alamat Lengkap <span style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opsional)</span></label>
+              <textarea id="reg-alamat" class="form-control" rows="2" placeholder="Alamat lengkap tempat tinggal (opsional)"></textarea>
             </div>
 
             <div class="form-row">
@@ -7783,6 +8075,13 @@ body {
             <small class="form-text-muted">Diawali angka 0 (misal: 081234567890). Kosongkan jika belum ada.</small>
           </div>
 
+          <!-- ALAMAT LENGKAP -->
+          <div class="form-group">
+            <label for="edit-profile-alamat">Alamat Lengkap</label>
+            <textarea id="edit-profile-alamat" class="form-control" rows="2" placeholder="Masukkan alamat lengkap tempat tinggal saat ini"></textarea>
+            <small class="form-text-muted">Alamat domisili saat ini (contoh: Jl. Merdeka No. 10, RT 02/RW 03, Kec. Sukajadi).</small>
+          </div>
+
           <!-- TANGGAL LAHIR -->
           <div class="form-group">
             <label for="edit-profile-tgl-lahir">Tanggal Lahir</label>
@@ -8002,6 +8301,11 @@ body {
               <label for="emp-phone">Nomor Telepon / WA</label>
               <input type="text" id="emp-phone" class="form-control" placeholder="0812-xxxx-xxxx">
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="emp-alamat">Alamat Lengkap Karyawan</label>
+            <textarea id="emp-alamat" class="form-control" rows="2" placeholder="Alamat lengkap tempat tinggal karyawan"></textarea>
           </div>
 
           <div class="form-row">
@@ -10261,6 +10565,14 @@ function calcHaversineMeters(lat1, lon1, lat2, lon2) {
 // ============================================================================
 // AUTHENTICATION CONTROLLER (SUPER ADMIN MASTER & NIP 9 DIGIT)
 // ============================================================================
+function triggerSmoothEnterAnimation(el, className) {
+  if (!el) return;
+  var cls = className || 'is-tab-entering';
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
 function switchAuthTab(tab) {
   var btnLogin = document.getElementById('tab-btn-login');
   var btnReg = document.getElementById('tab-btn-register');
@@ -10282,16 +10594,16 @@ function switchAuthTab(tab) {
 
   if (tab === 'login') {
     if (btnLogin) btnLogin.classList.add('active');
-    if (formLogin) formLogin.classList.add('active');
+    if (formLogin) { formLogin.classList.add('active'); triggerSmoothEnterAnimation(formLogin, 'is-tab-entering'); }
   } else if (tab === 'register') {
     if (btnReg) btnReg.classList.add('active');
-    if (formReg) formReg.classList.add('active');
+    if (formReg) { formReg.classList.add('active'); triggerSmoothEnterAnimation(formReg, 'is-tab-entering'); }
   } else if (tab === 'forgot') {
     if (btnForgot) btnForgot.classList.add('active');
-    if (formForgot) formForgot.classList.add('active');
+    if (formForgot) { formForgot.classList.add('active'); triggerSmoothEnterAnimation(formForgot, 'is-tab-entering'); }
     goToForgotStep(1);
   } else if (tab === 'pending') {
-    if (formPending) formPending.classList.add('active');
+    if (formPending) { formPending.classList.add('active'); triggerSmoothEnterAnimation(formPending, 'is-tab-entering'); }
   }
 }
 
@@ -10380,6 +10692,7 @@ function handleRegisterSubmit(e) {
   }
 
   var regNoHp = document.getElementById('reg-no-hp') ? cleanDisplayPhone(document.getElementById('reg-no-hp').value) : '';
+  var regAlamat = document.getElementById('reg-alamat') ? document.getElementById('reg-alamat').value.trim() : '';
   var data = {
     nama: document.getElementById('reg-nama').value,
     tanggalMasuk: tglMasuk,
@@ -10388,6 +10701,7 @@ function handleRegisterSubmit(e) {
     email: document.getElementById('reg-email').value,
     noHp: regNoHp,
     phone: regNoHp,
+    alamat: regAlamat,
     departemen: document.getElementById('reg-departemen').value,
     subDepartemen: subDep,
     cabangId: cabangId || 'Multi-Cabang',
@@ -10668,7 +10982,11 @@ function handleLogout() {
     localStorage.removeItem('gata_session_token');
   } catch (e) {}
 
-  document.getElementById('view-auth').style.display = 'block';
+  var viewAuthEl = document.getElementById('view-auth');
+  if (viewAuthEl) {
+    viewAuthEl.style.display = 'block';
+    triggerSmoothEnterAnimation(viewAuthEl, 'is-view-entering');
+  }
   document.getElementById('view-staff').style.display = 'none';
   document.getElementById('view-admin').style.display = 'none';
   document.getElementById('user-profile-widget').style.display = 'none';
@@ -10717,7 +11035,9 @@ function renderAppViews() {
     if (btnAdminSyncDb) btnAdminSyncDb.style.display = 'inline-flex';
     if (btnAdminApi) btnAdminApi.style.display = 'inline-flex';
     document.body.classList.add('role-admin');
-    document.getElementById('view-admin').style.display = 'block';
+    var viewAdminEl = document.getElementById('view-admin');
+    viewAdminEl.style.display = 'block';
+    triggerSmoothEnterAnimation(viewAdminEl, 'is-view-entering');
     document.getElementById('view-staff').style.display = 'none';
     document.getElementById('btn-mobile-toggle').style.display = 'flex';
     document.body.classList.add('has-bottom-nav');
@@ -10729,7 +11049,9 @@ function renderAppViews() {
     if (btnAdminSyncDb) btnAdminSyncDb.style.display = 'none';
     if (btnAdminApi) btnAdminApi.style.display = 'none';
     document.body.classList.remove('role-admin');
-    document.getElementById('view-staff').style.display = 'block';
+    var viewStaffEl = document.getElementById('view-staff');
+    viewStaffEl.style.display = 'block';
+    triggerSmoothEnterAnimation(viewStaffEl, 'is-view-entering');
     document.getElementById('view-admin').style.display = 'none';
     document.getElementById('btn-mobile-toggle').style.display = 'none';
     document.body.classList.add('has-bottom-nav');
@@ -10893,6 +11215,8 @@ function openModalEditProfileStaff() {
   document.getElementById('edit-profile-email').value = cleanDisplayText(user.email) || '';
   var elProfHp = document.getElementById('edit-profile-no-hp');
   if (elProfHp) elProfHp.value = cleanDisplayPhone(user.noHp || user.phone || user.telepon || '');
+  var elProfAlamat = document.getElementById('edit-profile-alamat');
+  if (elProfAlamat) elProfAlamat.value = cleanDisplayText(user.alamat || '');
   document.getElementById('edit-profile-tgl-lahir').value = user.tanggalLahir || '';
   document.getElementById('edit-profile-password').value = '';
 
@@ -10989,6 +11313,7 @@ function handleSaveStaffProfile(e) {
   var email = document.getElementById('edit-profile-email').value.trim();
   var rawNoHp = document.getElementById('edit-profile-no-hp') ? document.getElementById('edit-profile-no-hp').value.trim() : '';
   var noHp = cleanDisplayPhone(rawNoHp);
+  var alamat = document.getElementById('edit-profile-alamat') ? document.getElementById('edit-profile-alamat').value.trim() : '';
   var tglLahir = document.getElementById('edit-profile-tgl-lahir').value;
   var pass = document.getElementById('edit-profile-password').value;
   var fotoProfil = document.getElementById('edit-profile-photo-base64').value;
@@ -11013,6 +11338,7 @@ function handleSaveStaffProfile(e) {
     email: email,
     noHp: noHp,
     phone: noHp,
+    alamat: alamat,
     tanggalLahir: tglLahir,
     password: pass,
     fotoProfil: fotoProfil
@@ -11034,6 +11360,7 @@ function handleSaveStaffProfile(e) {
         appState.currentUser.email = res.user.email;
         appState.currentUser.noHp = cleanDisplayPhone(res.user.noHp !== undefined ? res.user.noHp : noHp);
         appState.currentUser.phone = appState.currentUser.noHp;
+        appState.currentUser.alamat = cleanDisplayText(res.user.alamat !== undefined ? res.user.alamat : alamat);
         appState.currentUser.tanggalLahir = res.user.tanggalLahir;
         if (res.user.badges) appState.currentUser.badges = res.user.badges;
         if (res.user.fotoProfil !== undefined) appState.currentUser.fotoProfil = res.user.fotoProfil;
@@ -11043,6 +11370,7 @@ function handleSaveStaffProfile(e) {
         appState.currentUser.email = email;
         appState.currentUser.noHp = noHp;
         appState.currentUser.phone = noHp;
+        appState.currentUser.alamat = alamat;
         appState.currentUser.tanggalLahir = tglLahir;
         appState.currentUser.fotoProfil = fotoProfil;
       }
@@ -11078,17 +11406,26 @@ function switchStaffSubTab(subTab) {
   if (btnSlip) btnSlip.classList.remove('active');
 
   if (subTab === 'riwayat') {
-    if (riwayatContent) riwayatContent.style.display = 'block';
+    if (riwayatContent) {
+      riwayatContent.style.display = 'block';
+      triggerSmoothEnterAnimation(riwayatContent, 'is-tab-entering');
+    }
     if (btnRiwayat) btnRiwayat.classList.add('active');
     updateMobileBottomNavActive('riwayat');
     loadStaffHistoryTable();
   } else if (subTab === 'slip') {
-    if (slipContent) slipContent.style.display = 'block';
+    if (slipContent) {
+      slipContent.style.display = 'block';
+      triggerSmoothEnterAnimation(slipContent, 'is-tab-entering');
+    }
     if (btnSlip) btnSlip.classList.add('active');
     updateMobileBottomNavActive('slip');
     loadEmployeeSlipGaji();
   } else {
-    if (presensiContent) presensiContent.style.display = 'block';
+    if (presensiContent) {
+      presensiContent.style.display = 'block';
+      triggerSmoothEnterAnimation(presensiContent, 'is-tab-entering');
+    }
     if (btnPresensi) btnPresensi.classList.add('active');
     updateMobileBottomNavActive('presensi');
   }
@@ -13407,7 +13744,10 @@ function switchAdminTab(targetTabId, clickedTabEl) {
   });
 
   var targetContent = document.getElementById(targetTabId);
-  if (targetContent) targetContent.classList.add('active');
+  if (targetContent) {
+    targetContent.classList.add('active');
+    triggerSmoothEnterAnimation(targetContent, 'is-tab-entering');
+  }
 
   // Tutup sidebar di HP jika sedang terbuka & sinkronisasi bottom nav
   closeAdminMobileSidebar();
@@ -16983,9 +17323,12 @@ function loadMasterKaryawan(page) {
 
         var cleanNoHp = cleanDisplayPhone(u.noHp || u.phone || u.telepon || '');
         var hpLineHtml = cleanNoHp ? ('<br><small style="color: #0f766e; font-weight:600;">📱 ' + cleanNoHp + '</small>') : '';
+        var cleanAlamatRaw = cleanDisplayText(u.alamat || '').trim();
+        var safeAlamatHtml = cleanAlamatRaw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var alamatLineHtml = safeAlamatHtml ? ('<br><small style="color:#64748b; display:inline-block; max-width:210px; white-space:normal; line-height:1.25; margin-top:2px;" title="' + safeAlamatHtml.replace(/"/g, '&quot;') + '">🏠 ' + safeAlamatHtml + '</small>') : '';
 
         tr.innerHTML = 
-          '<td><strong>' + cleanNama + '</strong><br><small style="color: #64748b;">' + (u.email || cleanUser) + '</small>' + hpLineHtml + '</td>' +
+          '<td><strong>' + cleanNama + '</strong><br><small style="color: #64748b;">' + (u.email || cleanUser) + '</small>' + hpLineHtml + alamatLineHtml + '</td>' +
           '<td><code>' + cleanNip + '</code></td>' +
           '<td>' + tenureObj.badgeHtml + '<div style="font-size:0.75rem; color:#64748b; margin-top:3px; white-space:nowrap;">Masuk: <strong>' + (u.tanggalMasuk || '-') + '</strong></div></td>' +
           '<td><strong>' + (u.departemen || 'Toko') + '</strong></td>' +
@@ -17092,7 +17435,7 @@ function exportKaryawanExcel() {
 
     try {
       var exportData = [
-        ["NIP", "NAMA LENGKAP", "EMAIL / USERNAME", "NO. HP / WHATSAPP", "DEPARTEMEN", "SUB-DEPARTEMEN (JABATAN)", "KODE CABANG", "CABANG / TOKO PENEMPATAN", "TANGGAL MASUK", "LAMA BEKERJA (MASA KERJA)", "STATUS AKUN"]
+        ["NIP", "NAMA LENGKAP", "EMAIL / USERNAME", "NO. HP / WHATSAPP", "ALAMAT LENGKAP", "DEPARTEMEN", "SUB-DEPARTEMEN (JABATAN)", "KODE CABANG", "CABANG / TOKO PENEMPATAN", "TANGGAL MASUK", "LAMA BEKERJA (MASA KERJA)", "STATUS AKUN"]
       ];
 
       for (var i = 0; i < rawList.length; i++) {
@@ -17119,6 +17462,7 @@ function exportKaryawanExcel() {
           cleanDisplayText(row.nama),
           row.email || row.username,
           cleanDisplayPhone(row.noHp || row.phone || row.telepon || '') || '-',
+          cleanDisplayText(row.alamat || '') || '-',
           row.departemen || 'Toko',
           row.subDepartemen || row.role,
           bCode,
@@ -17131,7 +17475,7 @@ function exportKaryawanExcel() {
 
       var ws = XLSX.utils.aoa_to_sheet(exportData);
       ws['!cols'] = [
-        {wch: 15}, {wch: 26}, {wch: 26}, {wch: 18}, {wch: 16}, {wch: 24}, {wch: 16}, {wch: 28}, {wch: 16}, {wch: 26}, {wch: 16}
+        {wch: 15}, {wch: 26}, {wch: 26}, {wch: 18}, {wch: 32}, {wch: 16}, {wch: 24}, {wch: 16}, {wch: 28}, {wch: 16}, {wch: 26}, {wch: 16}
       ];
 
       var wb = XLSX.utils.book_new();
@@ -17155,6 +17499,7 @@ function openAddEmployeeModal() {
   document.getElementById('emp-orig-nip').value = "";
   document.getElementById('modal-emp-title').innerText = "Tambah Karyawan Baru";
   document.getElementById('form-employee').reset();
+  if (document.getElementById('emp-alamat')) document.getElementById('emp-alamat').value = '';
 
   var nipEl = document.getElementById('emp-nip');
   if (nipEl) {
@@ -17204,6 +17549,7 @@ function openEditEmployeeModal(nip) {
   document.getElementById('emp-password').placeholder = 'Kosongkan jika tidak ingin ganti';
   document.getElementById('emp-email').value = emp.email || '';
   document.getElementById('emp-phone').value = cleanDisplayPhone(emp.noHp || emp.phone || emp.telepon || '');
+  if (document.getElementById('emp-alamat')) document.getElementById('emp-alamat').value = cleanDisplayText(emp.alamat || '');
   document.getElementById('emp-dept').value = emp.departemen || 'Toko';
 
   updateEmpSubDepOptions();
@@ -17293,6 +17639,7 @@ function handleEmployeeFormSubmit(e) {
     email: document.getElementById('emp-email').value,
     phone: cleanDisplayPhone(document.getElementById('emp-phone').value),
     noHp: cleanDisplayPhone(document.getElementById('emp-phone').value),
+    alamat: document.getElementById('emp-alamat') ? document.getElementById('emp-alamat').value.trim() : '',
     departemen: document.getElementById('emp-dept').value,
     subDepartemen: document.getElementById('emp-subdep').value,
     cabangId: document.getElementById('emp-cabang').value,
@@ -20248,7 +20595,7 @@ function simulateLocalBackend(funcName, args, callback) {
       var isSuperPass = (p === window.__mockSuperAdminPass);
 
       if (isSuperUser && isSuperPass) {
-        mockLoginCallback({ nip: 'SUPERADMIN', nama: 'Super Administrator', username: window.__mockSuperAdminUser, role: 'Super Admin', departemen: 'Management', subDepartemen: 'Super Admin', cabangId: 'ALL', badges: ['Super Admin', 'Pencetus Sistem'], hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'] });
+        mockLoginCallback({ nip: 'SUPERADMIN', nama: 'Super Administrator', username: window.__mockSuperAdminUser, role: 'Super Admin', departemen: 'Management', subDepartemen: 'Super Admin', cabangId: 'ALL', alamat: window.__mockSuperAdminAddress || '', badges: ['Super Admin', 'Pencetus Sistem'], hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'] });
         return;
       }
       // Check user hasil registrasi lokal / update password
@@ -20277,6 +20624,7 @@ function simulateLocalBackend(funcName, args, callback) {
               email: muItem.email,
               noHp: cleanDisplayPhone(muItem.noHp || muItem.phone || ''),
               phone: cleanDisplayPhone(muItem.noHp || muItem.phone || ''),
+              alamat: muItem.alamat || '',
               role: muItem.subDepartemen || muItem.role || 'Karyawan Toko',
               departemen: muItem.departemen || 'Toko',
               subDepartemen: muItem.subDepartemen || 'Karyawan Toko',
@@ -20290,15 +20638,15 @@ function simulateLocalBackend(funcName, args, callback) {
       }
       // 2. Kepala Toko (Target 8.5 jam, multi-session, NIP diawali 0)
       else if ((rawU === '081990001' || uNormalized === '81990001') && p === 'karyawan123') {
-        mockLoginCallback({ nip: '081990001', nama: 'Rahmat Santoso (Kepala Toko)', username: 'rahmat', role: 'Kepala Toko', departemen: 'Toko', subDepartemen: 'Kepala Toko', cabangId: 'Multi-Cabang', badges: ['Kepala Toko Teladan', 'Multi-Cabang'], hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'] });
+        mockLoginCallback({ nip: '081990001', nama: 'Rahmat Santoso (Kepala Toko)', username: 'rahmat', alamat: 'Jl. Merdeka No. 12, Bandung', role: 'Kepala Toko', departemen: 'Toko', subDepartemen: 'Kepala Toko', cabangId: 'Multi-Cabang', badges: ['Kepala Toko Teladan', 'Multi-Cabang'], hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'] });
       }
       // 3. Driver (Pakem: Presensi, Riwayat, Driver Visit, Izin, Edit Profil - Slip Terkunci)
       else if ((rawU === '051995003' || uNormalized === '51995003') && p === 'karyawan123') {
-        mockLoginCallback({ nip: '051995003', nama: 'Budi Santoso (Driver)', username: 'budi', role: 'Driver', departemen: 'Gudang', subDepartemen: 'Driver', cabangId: 'CBG-001', badges: ['Driver Handal', 'Rute Tercepat'], hakAkses: ['presensi', 'riwayat', 'kunjungan', 'izincuti', 'edit_profil'] });
+        mockLoginCallback({ nip: '051995003', nama: 'Budi Santoso (Driver)', username: 'budi', alamat: 'Jl. Soekarno Hatta No. 88, Bandung', role: 'Driver', departemen: 'Gudang', subDepartemen: 'Driver', cabangId: 'CBG-001', badges: ['Driver Handal', 'Rute Tercepat'], hakAkses: ['presensi', 'riwayat', 'kunjungan', 'izincuti', 'edit_profil'] });
       }
       // 4. Karyawan Toko Biasa (Pakem: Presensi, Riwayat, Izin, Edit Profil - Slip Terkunci)
       else if ((rawU === '101998002' || u === 'siti') && p === 'karyawan123') {
-        mockLoginCallback({ nip: '101998002', nama: 'Siti Rahma', username: 'siti', email: 'siti@gmail.com', role: 'Karyawan Toko', departemen: 'Toko', subDepartemen: 'Karyawan Toko', cabangId: 'CBG-001', badges: ['Staff Terdisiplin', 'Absensi Perdana'], hakAkses: ['presensi', 'riwayat', 'izincuti', 'edit_profil'] });
+        mockLoginCallback({ nip: '101998002', nama: 'Siti Rahma', username: 'siti', email: 'siti@gmail.com', alamat: 'Jl. Cihampelas No. 45, Bandung', role: 'Karyawan Toko', departemen: 'Toko', subDepartemen: 'Karyawan Toko', cabangId: 'CBG-001', badges: ['Staff Terdisiplin', 'Absensi Perdana'], hakAkses: ['presensi', 'riwayat', 'izincuti', 'edit_profil'] });
       } else {
         // Kredensial tidak cocok
         callback({
@@ -20323,6 +20671,7 @@ function simulateLocalBackend(funcName, args, callback) {
         email: d.email,
         noHp: regMockHp,
         phone: regMockHp,
+        alamat: d.alamat || '',
         departemen: d.departemen || 'Toko',
         subDepartemen: d.subDepartemen || 'Karyawan Toko',
         role: d.subDepartemen || 'Karyawan Toko',
@@ -20638,6 +20987,9 @@ function simulateLocalBackend(funcName, args, callback) {
         if (profData.username && String(profData.username).trim() !== '') {
           window.__mockSuperAdminUser = String(profData.username).trim();
         }
+        if (profData.alamat !== undefined) {
+          window.__mockSuperAdminAddress = String(profData.alamat).trim();
+        }
       } else {
         if (window.__mockUsers) {
           for (var mu in window.__mockUsers) {
@@ -20652,6 +21004,9 @@ function simulateLocalBackend(funcName, args, callback) {
                 var mHp = cleanDisplayPhone(profData.noHp !== undefined ? profData.noHp : profData.phone);
                 window.__mockUsers[mu].noHp = mHp;
                 window.__mockUsers[mu].phone = mHp;
+              }
+              if (profData.alamat !== undefined) {
+                window.__mockUsers[mu].alamat = String(profData.alamat).trim();
               }
             }
           }
@@ -20669,6 +21024,9 @@ function simulateLocalBackend(funcName, args, callback) {
               window.__masterMockUsers[i].noHp = mHp2;
               window.__masterMockUsers[i].phone = mHp2;
             }
+            if (profData.alamat !== undefined) {
+              window.__masterMockUsers[i].alamat = String(profData.alamat).trim();
+            }
             if (profData.password && String(profData.password).trim() !== '') {
               window.__masterMockUsers[i].password = String(profData.password).trim();
             }
@@ -20679,6 +21037,7 @@ function simulateLocalBackend(funcName, args, callback) {
         }
       }
       var resMockHp = cleanDisplayPhone((profData.noHp !== undefined) ? profData.noHp : (profData.phone !== undefined ? profData.phone : (appState.currentUser ? appState.currentUser.noHp : '')));
+      var resMockAlamat = (profData.alamat !== undefined) ? String(profData.alamat).trim() : (appState.currentUser ? (appState.currentUser.alamat || '') : '');
       callback({
         success: true,
         message: "Profil dan password Anda berhasil diperbarui ke database!",
@@ -20689,6 +21048,7 @@ function simulateLocalBackend(funcName, args, callback) {
           email: profData.email,
           noHp: resMockHp,
           phone: resMockHp,
+          alamat: resMockAlamat,
           tanggalLahir: profData.tanggalLahir,
           fotoProfil: profData.fotoProfil || (appState.currentUser ? appState.currentUser.fotoProfil : ''),
           hakAkses: (appState.currentUser ? appState.currentUser.hakAkses : ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'])
@@ -21257,20 +21617,20 @@ function simulateLocalBackend(funcName, args, callback) {
 
       if (!window.__masterMockUsers) {
         window.__masterMockUsers = [
-          { nip: '081990001', nama: 'Rahmat Santoso', username: 'rahmat', email: 'rahmat@gata.co.id', departemen: 'Toko', subDepartemen: 'Kepala Toko', cabangId: 'Multi-Cabang', status: 'Approved', tanggalLahir: '1990-08-12', tanggalMasuk: '2022-03-01' },
-          { nip: '101998002', nama: 'Siti Rahma', username: 'siti', email: 'siti@gata.co.id', departemen: 'Toko', subDepartemen: 'Karyawan Toko', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1998-10-15', tanggalMasuk: '2023-06-15' },
-          { nip: '051995003', nama: 'Budi Santoso', username: 'budi', email: 'budi@gata.co.id', departemen: 'Gudang', subDepartemen: 'Driver', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1995-05-20', tanggalMasuk: '2023-11-10' },
-          { nip: '041999007', nama: 'Rian Hidayat', username: 'rian', email: 'rian@gmail.com', departemen: 'Gudang', subDepartemen: 'Helper', cabangId: 'CBG-002', status: 'Pending', tanggalLahir: '1999-04-10', tanggalMasuk: '2024-08-20' },
-          { nip: '021993004', nama: 'Agus Setiawan', username: 'agus', email: 'agus@gata.co.id', departemen: 'Gudang', subDepartemen: 'Kepala Gudang', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1993-02-14', tanggalMasuk: '2021-05-10' },
-          { nip: '091997005', nama: 'Fajar Nugroho', username: 'fajar', email: 'fajar@gata.co.id', departemen: 'Gudang', subDepartemen: 'Checker', cabangId: 'CBG-003', status: 'Approved', tanggalLahir: '1997-09-08', tanggalMasuk: '2024-01-15' },
-          { nip: '031996008', nama: 'Dewi Lestari', username: 'dewi', email: 'dewi@gata.co.id', departemen: 'Office', subDepartemen: 'HRD', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1996-03-22', tanggalMasuk: '2023-02-01' },
-          { nip: '071994009', nama: 'Hendra Kurniawan', username: 'hendra', email: 'hendra@gata.co.id', departemen: 'Office', subDepartemen: 'Accounting', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1994-07-30', tanggalMasuk: '2022-10-10' },
-          { nip: '111995010', nama: 'Maya Indah', username: 'maya', email: 'maya@gata.co.id', departemen: 'Office', subDepartemen: 'Purchasing', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1995-11-05', tanggalMasuk: '2023-04-12' },
-          { nip: '061998011', nama: 'Dimas Prasetyo', username: 'dimas', email: 'dimas@gata.co.id', departemen: 'Office', subDepartemen: 'Marketing', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1998-06-18', tanggalMasuk: '2024-05-01' },
-          { nip: '121992012', nama: 'Eko Wahyudi', username: 'eko', email: 'eko@gata.co.id', departemen: 'Office', subDepartemen: 'Salesmen', cabangId: 'CBG-002', status: 'Approved', tanggalLahir: '1992-12-01', tanggalMasuk: '2023-09-01' },
-          { nip: '011997013', nama: 'Putri Anggraini', username: 'putri', email: 'putri@gata.co.id', departemen: 'Office', subDepartemen: 'Admin Sosis', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1997-01-25', tanggalMasuk: '2024-02-15' },
-          { nip: '081996014', nama: 'Sari Wulandari', username: 'sari', email: 'sari@gata.co.id', departemen: 'Office', subDepartemen: 'Admin Snack', cabangId: 'CBG-003', status: 'Approved', tanggalLahir: '1996-08-14', tanggalMasuk: '2024-07-01' },
-          { nip: '101991015', nama: 'Bambang Supriyanto', username: 'bambang', email: 'bambang@gata.co.id', departemen: 'Office', subDepartemen: 'Kepala Gudang Snack', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1991-10-19', tanggalMasuk: '2020-11-20' }
+          { nip: '081990001', nama: 'Rahmat Santoso', username: 'rahmat', email: 'rahmat@gata.co.id', alamat: 'Jl. Merdeka No. 12, Bandung', departemen: 'Toko', subDepartemen: 'Kepala Toko', cabangId: 'Multi-Cabang', status: 'Approved', tanggalLahir: '1990-08-12', tanggalMasuk: '2022-03-01' },
+          { nip: '101998002', nama: 'Siti Rahma', username: 'siti', email: 'siti@gata.co.id', alamat: 'Jl. Cihampelas No. 45, Bandung', departemen: 'Toko', subDepartemen: 'Karyawan Toko', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1998-10-15', tanggalMasuk: '2023-06-15' },
+          { nip: '051995003', nama: 'Budi Santoso', username: 'budi', email: 'budi@gata.co.id', alamat: 'Jl. Soekarno Hatta No. 88, Bandung', departemen: 'Gudang', subDepartemen: 'Driver', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1995-05-20', tanggalMasuk: '2023-11-10' },
+          { nip: '041999007', nama: 'Rian Hidayat', username: 'rian', email: 'rian@gmail.com', alamat: 'Jl. Setiabudi No. 21, Bandung', departemen: 'Gudang', subDepartemen: 'Helper', cabangId: 'CBG-002', status: 'Pending', tanggalLahir: '1999-04-10', tanggalMasuk: '2024-08-20' },
+          { nip: '021993004', nama: 'Agus Setiawan', username: 'agus', email: 'agus@gata.co.id', alamat: 'Jl. Ahmad Yani No. 105, Bandung', departemen: 'Gudang', subDepartemen: 'Kepala Gudang', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1993-02-14', tanggalMasuk: '2021-05-10' },
+          { nip: '091997005', nama: 'Fajar Nugroho', username: 'fajar', email: 'fajar@gata.co.id', alamat: 'Jl. Kopo Sayati No. 17, Bandung', departemen: 'Gudang', subDepartemen: 'Checker', cabangId: 'CBG-003', status: 'Approved', tanggalLahir: '1997-09-08', tanggalMasuk: '2024-01-15' },
+          { nip: '031996008', nama: 'Dewi Lestari', username: 'dewi', email: 'dewi@gata.co.id', alamat: 'Jl. Dago Pakar No. 9, Bandung', departemen: 'Office', subDepartemen: 'HRD', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1996-03-22', tanggalMasuk: '2023-02-01' },
+          { nip: '071994009', nama: 'Hendra Kurniawan', username: 'hendra', email: 'hendra@gata.co.id', alamat: 'Jl. Antapani No. 33, Bandung', departemen: 'Office', subDepartemen: 'Accounting', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1994-07-30', tanggalMasuk: '2022-10-10' },
+          { nip: '111995010', nama: 'Maya Indah', username: 'maya', email: 'maya@gata.co.id', alamat: 'Jl. Buah Batu No. 72, Bandung', departemen: 'Office', subDepartemen: 'Purchasing', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1995-11-05', tanggalMasuk: '2023-04-12' },
+          { nip: '061998011', nama: 'Dimas Prasetyo', username: 'dimas', email: 'dimas@gata.co.id', alamat: 'Jl. Riau No. 54, Bandung', departemen: 'Office', subDepartemen: 'Marketing', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1998-06-18', tanggalMasuk: '2024-05-01' },
+          { nip: '121992012', nama: 'Eko Wahyudi', username: 'eko', email: 'eko@gata.co.id', alamat: 'Jl. Cimahi Tengah No. 18, Cimahi', departemen: 'Office', subDepartemen: 'Salesmen', cabangId: 'CBG-002', status: 'Approved', tanggalLahir: '1992-12-01', tanggalMasuk: '2023-09-01' },
+          { nip: '011997013', nama: 'Putri Anggraini', username: 'putri', email: 'putri@gata.co.id', alamat: 'Jl. Sarijadi No. 40, Bandung', departemen: 'Office', subDepartemen: 'Admin Sosis', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1997-01-25', tanggalMasuk: '2024-02-15' },
+          { nip: '081996014', nama: 'Sari Wulandari', username: 'sari', email: 'sari@gata.co.id', alamat: 'Jl. Padalarang No. 63, Bandung Barat', departemen: 'Office', subDepartemen: 'Admin Snack', cabangId: 'CBG-003', status: 'Approved', tanggalLahir: '1996-08-14', tanggalMasuk: '2024-07-01' },
+          { nip: '101991015', nama: 'Bambang Supriyanto', username: 'bambang', email: 'bambang@gata.co.id', alamat: 'Jl. Raya Lembang No. 102, Bandung Barat', departemen: 'Office', subDepartemen: 'Kepala Gudang Snack', cabangId: 'CBG-001', status: 'Approved', tanggalLahir: '1991-10-19', tanggalMasuk: '2020-11-20' }
         ];
       }
 
@@ -21284,6 +21644,8 @@ function simulateLocalBackend(funcName, args, callback) {
               nama: uObj.nama,
               username: uObj.username || '',
               email: uObj.email || '',
+              noHp: uObj.noHp || uObj.phone || '',
+              alamat: uObj.alamat || '',
               departemen: uObj.departemen || 'Toko',
               subDepartemen: uObj.subDepartemen || 'Karyawan Toko',
               cabangId: uObj.cabangId || 'CBG-001',
@@ -21304,7 +21666,8 @@ function simulateLocalBackend(funcName, args, callback) {
           var mUser = (item.username || '').toLowerCase().indexOf(q) !== -1;
           var mEmail = (item.email || '').toLowerCase().indexOf(q) !== -1;
           var mHp = String(item.noHp || item.phone || '').toLowerCase().indexOf(q) !== -1;
-          if (!mNip && !mNama && !mUser && !mEmail && !mHp) return false;
+          var mAlamat = String(item.alamat || '').toLowerCase().indexOf(q) !== -1;
+          if (!mNip && !mNama && !mUser && !mEmail && !mHp && !mAlamat) return false;
         }
         return true;
       });
@@ -21733,6 +22096,7 @@ function simulateLocalBackend(funcName, args, callback) {
             var mockEmpHp = cleanDisplayPhone(empD.phone !== undefined ? empD.phone : (empD.noHp !== undefined ? empD.noHp : (window.__masterMockUsers[i].noHp || '')));
             window.__masterMockUsers[i].phone = mockEmpHp;
             window.__masterMockUsers[i].noHp = mockEmpHp;
+            if (empD.alamat !== undefined) window.__masterMockUsers[i].alamat = String(empD.alamat).trim();
             window.__masterMockUsers[i].departemen = empD.departemen;
             window.__masterMockUsers[i].subDepartemen = empD.subDepartemen;
             window.__masterMockUsers[i].role = empD.subDepartemen;
@@ -21752,6 +22116,7 @@ function simulateLocalBackend(funcName, args, callback) {
           email: empD.email,
           phone: cleanDisplayPhone(empD.phone || empD.noHp || ''),
           noHp: cleanDisplayPhone(empD.phone || empD.noHp || ''),
+          alamat: empD.alamat ? String(empD.alamat).trim() : '',
           departemen: empD.departemen,
           subDepartemen: empD.subDepartemen,
           role: empD.subDepartemen,
