@@ -5624,27 +5624,54 @@ body {
   }
 }
 
+@keyframes gataFadeReveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 .admin-tab-content.active,
 .auth-form.active,
 .is-tab-entering,
-.is-view-entering {
+#view-staff.is-view-entering,
+#view-auth.is-view-entering,
+#view-admin.is-view-entering .admin-main-area {
   animation: gataPanelReveal 0.32s var(--ease-smooth) both;
+}
+
+#view-admin.is-view-entering {
+  animation: gataFadeReveal 0.28s var(--ease-smooth) both;
+}
+
+body.sidebar-drawer-open #view-admin,
+body.sidebar-drawer-open .admin-sidebar-layout {
+  transform: none !important;
+  animation: none !important;
 }
 
 /* Optimasi Glassy & Drawer Mobile (<= 990px & <= 768px) */
 @media (max-width: 990px) {
   .admin-sidebar {
-    background: rgba(15, 23, 42, 0.88) !important;
+    background: rgba(15, 23, 42, 0.94) !important;
     backdrop-filter: blur(20px) saturate(150%) !important;
     -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
     transition: transform 0.34s var(--ease-smooth) !important;
+    z-index: 1060 !important;
+  }
+
+  .admin-sidebar.mobile-open {
+    z-index: 1060 !important;
   }
 
   .sidebar-backdrop {
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     transition: opacity 0.28s var(--ease-smooth);
+    z-index: 1040 !important;
   }
 }
 
@@ -5675,6 +5702,91 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================================ */
+/* BATCH 77: ALAMAT BERJENJANG (PROVINSI -> DESA + KODE POS + ALAMAT DETAIL)    */
+/* ============================================================================ */
+.address-card-box {
+  background: rgba(248, 250, 252, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.address-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.address-card-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.address-mode-toggle-btn {
+  border: 1px solid rgba(15, 118, 110, 0.3);
+  background: rgba(240, 253, 250, 0.9);
+  color: #0f766e;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.address-mode-toggle-btn:hover {
+  background: #ccfbf1;
+}
+
+.address-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.address-grid-2 .form-group {
+  margin-bottom: 6px;
+}
+
+.address-kodepos-badge {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.address-preview-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px dashed rgba(15, 118, 110, 0.35);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #334155;
+}
+
+.address-preview-box strong {
+  color: #0f766e;
+}
+
+@media (max-width: 600px) {
+  .address-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }
 </style>
@@ -5829,9 +5941,60 @@ body {
               <input type="tel" id="reg-no-hp" class="form-control" placeholder="Contoh: 081234567890" inputmode="numeric">
             </div>
 
-            <div class="form-group">
-              <label for="reg-alamat">Alamat Lengkap <span style="color: #64748b; font-size: 0.8rem; font-weight: normal;">(Opsional)</span></label>
-              <textarea id="reg-alamat" class="form-control" rows="2" placeholder="Alamat lengkap tempat tinggal (opsional)"></textarea>
+            <div class="address-card-box" id="reg-addr-box">
+              <div class="address-card-header">
+                <span class="address-card-title">
+                  <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:#0f766e;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  Alamat Domisili Karyawan <span style="color: #64748b; font-size: 0.76rem; font-weight: normal;">(Opsional)</span>
+                </span>
+                <button type="button" id="reg-addr-mode-btn" class="address-mode-toggle-btn" onclick="toggleAddressInputMode('reg')">Ketik Wilayah Manual</button>
+              </div>
+              <div id="reg-addr-select-wrap" class="address-grid-2">
+                <div class="form-group">
+                  <label for="reg-provinsi">Provinsi</label>
+                  <select id="reg-provinsi" class="form-control"><option value="">-- Memuat Provinsi... --</option></select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-kabupaten">Kabupaten / Kota</label>
+                  <select id="reg-kabupaten" class="form-control" disabled><option value="">-- Pilih Provinsi Dulu --</option></select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-kecamatan">Kecamatan</label>
+                  <select id="reg-kecamatan" class="form-control" disabled><option value="">-- Pilih Kab/Kota Dulu --</option></select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-desa">Desa / Kelurahan</label>
+                  <select id="reg-desa" class="form-control" disabled><option value="">-- Pilih Kecamatan Dulu --</option></select>
+                </div>
+              </div>
+              <div id="reg-addr-manual-wrap" class="address-grid-2" style="display:none;">
+                <div class="form-group">
+                  <label for="reg-provinsi-manual">Provinsi</label>
+                  <input type="text" id="reg-provinsi-manual" class="form-control" placeholder="Contoh: Jawa Timur">
+                </div>
+                <div class="form-group">
+                  <label for="reg-kabupaten-manual">Kabupaten / Kota</label>
+                  <input type="text" id="reg-kabupaten-manual" class="form-control" placeholder="Contoh: Kabupaten Bojonegoro">
+                </div>
+                <div class="form-group">
+                  <label for="reg-kecamatan-manual">Kecamatan</label>
+                  <input type="text" id="reg-kecamatan-manual" class="form-control" placeholder="Contoh: Kanor">
+                </div>
+                <div class="form-group">
+                  <label for="reg-desa-manual">Desa / Kelurahan</label>
+                  <input type="text" id="reg-desa-manual" class="form-control" placeholder="Contoh: Sumberwangi">
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:6px; margin-bottom:8px;">
+                <label for="reg-kode-pos">Kode Pos <span id="reg-kodepos-status" class="address-kodepos-badge"></span></label>
+                <input type="tel" id="reg-kode-pos" class="form-control" maxlength="5" inputmode="numeric" placeholder="Otomatis dari desa atau isi 5 digit">
+              </div>
+              <div class="form-group" style="margin-bottom:6px;">
+                <label for="reg-alamat-detail">Alamat Detail (Jalan, No. Rumah, Blok, RT/RW)</label>
+                <textarea id="reg-alamat-detail" class="form-control" rows="2" placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 03, Depan Mushola"></textarea>
+              </div>
+              <input type="hidden" id="reg-alamat">
+              <div id="reg-alamat-preview" class="address-preview-box"><strong>Pratinjau Alamat Lengkap:</strong> <span id="reg-alamat-preview-text">-</span></div>
             </div>
 
             <div class="form-row">
@@ -6668,10 +6831,10 @@ body {
             <div class="filter-group">
               <label for="filter-sort-by">Urutkan (Sortir Laporan)</label>
               <select id="filter-sort-by" class="form-control" onchange="loadAdminAttendance(1)">
+                <option value="DATE_DESC" selected>📅 Waktu Masuk (Terbaru)</option>
                 <option value="DEPT_ASC">🏢 Departemen & Sub (A-Z)</option>
                 <option value="DURASI_DESC">⏱️ Lama Jam Kerja (Terlama - Terpendek)</option>
                 <option value="DURASI_ASC">⏱️ Lama Jam Kerja (Terpendek - Terlama)</option>
-                <option value="DATE_DESC">📅 Waktu Masuk (Terbaru)</option>
                 <option value="NAME_ASC">👤 Nama Karyawan (A-Z)</option>
               </select>
             </div>
@@ -8075,11 +8238,61 @@ body {
             <small class="form-text-muted">Diawali angka 0 (misal: 081234567890). Kosongkan jika belum ada.</small>
           </div>
 
-          <!-- ALAMAT LENGKAP -->
-          <div class="form-group">
-            <label for="edit-profile-alamat">Alamat Lengkap</label>
-            <textarea id="edit-profile-alamat" class="form-control" rows="2" placeholder="Masukkan alamat lengkap tempat tinggal saat ini"></textarea>
-            <small class="form-text-muted">Alamat domisili saat ini (contoh: Jl. Merdeka No. 10, RT 02/RW 03, Kec. Sukajadi).</small>
+          <!-- ALAMAT LENGKAP BERJENJANG -->
+          <div class="address-card-box" id="edit-profile-addr-box">
+            <div class="address-card-header">
+              <span class="address-card-title">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:#0f766e;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                Alamat Domisili Lengkap
+              </span>
+              <button type="button" id="edit-profile-addr-mode-btn" class="address-mode-toggle-btn" onclick="toggleAddressInputMode('edit-profile')">Ketik Wilayah Manual</button>
+            </div>
+            <div id="edit-profile-addr-select-wrap" class="address-grid-2">
+              <div class="form-group">
+                <label for="edit-profile-provinsi">Provinsi</label>
+                <select id="edit-profile-provinsi" class="form-control"><option value="">-- Memuat Provinsi... --</option></select>
+              </div>
+              <div class="form-group">
+                <label for="edit-profile-kabupaten">Kabupaten / Kota</label>
+                <select id="edit-profile-kabupaten" class="form-control" disabled><option value="">-- Pilih Provinsi Dulu --</option></select>
+              </div>
+              <div class="form-group">
+                <label for="edit-profile-kecamatan">Kecamatan</label>
+                <select id="edit-profile-kecamatan" class="form-control" disabled><option value="">-- Pilih Kab/Kota Dulu --</option></select>
+              </div>
+              <div class="form-group">
+                <label for="edit-profile-desa">Desa / Kelurahan</label>
+                <select id="edit-profile-desa" class="form-control" disabled><option value="">-- Pilih Kecamatan Dulu --</option></select>
+              </div>
+            </div>
+            <div id="edit-profile-addr-manual-wrap" class="address-grid-2" style="display:none;">
+              <div class="form-group">
+                <label for="edit-profile-provinsi-manual">Provinsi</label>
+                <input type="text" id="edit-profile-provinsi-manual" class="form-control" placeholder="Contoh: Jawa Timur">
+              </div>
+              <div class="form-group">
+                <label for="edit-profile-kabupaten-manual">Kabupaten / Kota</label>
+                <input type="text" id="edit-profile-kabupaten-manual" class="form-control" placeholder="Contoh: Kabupaten Bojonegoro">
+              </div>
+              <div class="form-group">
+                <label for="edit-profile-kecamatan-manual">Kecamatan</label>
+                <input type="text" id="edit-profile-kecamatan-manual" class="form-control" placeholder="Contoh: Kanor">
+              </div>
+              <div class="form-group">
+                <label for="edit-profile-desa-manual">Desa / Kelurahan</label>
+                <input type="text" id="edit-profile-desa-manual" class="form-control" placeholder="Contoh: Sumberwangi">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:6px; margin-bottom:8px;">
+              <label for="edit-profile-kode-pos">Kode Pos <span id="edit-profile-kodepos-status" class="address-kodepos-badge"></span></label>
+              <input type="tel" id="edit-profile-kode-pos" class="form-control" maxlength="5" inputmode="numeric" placeholder="Otomatis dari desa atau isi 5 digit">
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="edit-profile-alamat-detail">Alamat Detail (Jalan, No. Rumah, Blok, RT/RW)</label>
+              <textarea id="edit-profile-alamat-detail" class="form-control" rows="2" placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 03, Depan Mushola"></textarea>
+            </div>
+            <input type="hidden" id="edit-profile-alamat">
+            <div id="edit-profile-alamat-preview" class="address-preview-box"><strong>Pratinjau Alamat Lengkap:</strong> <span id="edit-profile-alamat-preview-text">-</span></div>
           </div>
 
           <!-- TANGGAL LAHIR -->
@@ -8303,9 +8516,60 @@ body {
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="emp-alamat">Alamat Lengkap Karyawan</label>
-            <textarea id="emp-alamat" class="form-control" rows="2" placeholder="Alamat lengkap tempat tinggal karyawan"></textarea>
+          <div class="address-card-box" id="emp-addr-box">
+            <div class="address-card-header">
+              <span class="address-card-title">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;color:#0f766e;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                Alamat Domisili Karyawan
+              </span>
+              <button type="button" id="emp-addr-mode-btn" class="address-mode-toggle-btn" onclick="toggleAddressInputMode('emp')">Ketik Wilayah Manual</button>
+            </div>
+            <div id="emp-addr-select-wrap" class="address-grid-2">
+              <div class="form-group">
+                <label for="emp-provinsi">Provinsi</label>
+                <select id="emp-provinsi" class="form-control"><option value="">-- Memuat Provinsi... --</option></select>
+              </div>
+              <div class="form-group">
+                <label for="emp-kabupaten">Kabupaten / Kota</label>
+                <select id="emp-kabupaten" class="form-control" disabled><option value="">-- Pilih Provinsi Dulu --</option></select>
+              </div>
+              <div class="form-group">
+                <label for="emp-kecamatan">Kecamatan</label>
+                <select id="emp-kecamatan" class="form-control" disabled><option value="">-- Pilih Kab/Kota Dulu --</option></select>
+              </div>
+              <div class="form-group">
+                <label for="emp-desa">Desa / Kelurahan</label>
+                <select id="emp-desa" class="form-control" disabled><option value="">-- Pilih Kecamatan Dulu --</option></select>
+              </div>
+            </div>
+            <div id="emp-addr-manual-wrap" class="address-grid-2" style="display:none;">
+              <div class="form-group">
+                <label for="emp-provinsi-manual">Provinsi</label>
+                <input type="text" id="emp-provinsi-manual" class="form-control" placeholder="Contoh: Jawa Timur">
+              </div>
+              <div class="form-group">
+                <label for="emp-kabupaten-manual">Kabupaten / Kota</label>
+                <input type="text" id="emp-kabupaten-manual" class="form-control" placeholder="Contoh: Kabupaten Bojonegoro">
+              </div>
+              <div class="form-group">
+                <label for="emp-kecamatan-manual">Kecamatan</label>
+                <input type="text" id="emp-kecamatan-manual" class="form-control" placeholder="Contoh: Kanor">
+              </div>
+              <div class="form-group">
+                <label for="emp-desa-manual">Desa / Kelurahan</label>
+                <input type="text" id="emp-desa-manual" class="form-control" placeholder="Contoh: Sumberwangi">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:6px; margin-bottom:8px;">
+              <label for="emp-kode-pos">Kode Pos <span id="emp-kodepos-status" class="address-kodepos-badge"></span></label>
+              <input type="tel" id="emp-kode-pos" class="form-control" maxlength="5" inputmode="numeric" placeholder="Otomatis dari desa atau isi 5 digit">
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="emp-alamat-detail">Alamat Detail (Jalan, No. Rumah, Blok, RT/RW)</label>
+              <textarea id="emp-alamat-detail" class="form-control" rows="2" placeholder="Contoh: Jl. Merdeka No. 10, RT 02/RW 03, Depan Mushola"></textarea>
+            </div>
+            <input type="hidden" id="emp-alamat">
+            <div id="emp-alamat-preview" class="address-preview-box"><strong>Pratinjau Alamat Lengkap:</strong> <span id="emp-alamat-preview-text">-</span></div>
           </div>
 
           <div class="form-row">
@@ -9535,6 +9799,7 @@ document.addEventListener('DOMContentLoaded', function() {
   initSearchableEmpSelects();
   initDepartmentDropdowns();
   initSavedLoginCredentials();
+  initAllAddressPickers();
   loadInitialConfig();
   watchUserLocation();
 
@@ -9855,6 +10120,8 @@ function populateBranchDropdowns() {
 // MOBILE NAVIGATION & DRAWER CONTROLLER
 // ============================================================================
 function openAdminMobileSidebar() {
+  var viewAdmin = document.getElementById('view-admin');
+  if (viewAdmin) viewAdmin.classList.remove('is-view-entering');
   var sidebar = document.getElementById('admin-sidebar');
   var backdrop = document.getElementById('sidebar-backdrop');
   if (sidebar) sidebar.classList.add('mobile-open');
@@ -10568,9 +10835,23 @@ function calcHaversineMeters(lat1, lon1, lat2, lon2) {
 function triggerSmoothEnterAnimation(el, className) {
   if (!el) return;
   var cls = className || 'is-tab-entering';
+  if (el.__animCleanupTimer) {
+    clearTimeout(el.__animCleanupTimer);
+    el.__animCleanupTimer = null;
+  }
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
+  var cleanupFn = function() {
+    el.classList.remove(cls);
+    if (el.__animCleanupTimer) {
+      clearTimeout(el.__animCleanupTimer);
+      el.__animCleanupTimer = null;
+    }
+    el.removeEventListener('animationend', cleanupFn);
+  };
+  el.addEventListener('animationend', cleanupFn);
+  el.__animCleanupTimer = setTimeout(cleanupFn, 400);
 }
 
 function switchAuthTab(tab) {
@@ -10692,7 +10973,11 @@ function handleRegisterSubmit(e) {
   }
 
   var regNoHp = document.getElementById('reg-no-hp') ? cleanDisplayPhone(document.getElementById('reg-no-hp').value) : '';
-  var regAlamat = document.getElementById('reg-alamat') ? document.getElementById('reg-alamat').value.trim() : '';
+  var regAddr = collectAddressPickerValues('reg');
+  if (regAddr.kodePos && !/^\d{5}$/.test(regAddr.kodePos)) {
+    showToast("Kode Pos harus terdiri dari 5 digit angka (atau kosongkan jika belum tahu).", 'warning');
+    return;
+  }
   var data = {
     nama: document.getElementById('reg-nama').value,
     tanggalMasuk: tglMasuk,
@@ -10701,7 +10986,13 @@ function handleRegisterSubmit(e) {
     email: document.getElementById('reg-email').value,
     noHp: regNoHp,
     phone: regNoHp,
-    alamat: regAlamat,
+    alamat: regAddr.alamat,
+    alamatDetail: regAddr.alamatDetail,
+    provinsi: regAddr.provinsi,
+    kabKota: regAddr.kabKota,
+    kecamatan: regAddr.kecamatan,
+    desaKel: regAddr.desaKel,
+    kodePos: regAddr.kodePos,
     departemen: document.getElementById('reg-departemen').value,
     subDepartemen: subDep,
     cabangId: cabangId || 'Multi-Cabang',
@@ -10730,6 +11021,7 @@ function handleRegisterSubmit(e) {
       if (elPendingDept) elPendingDept.innerText = (data.departemen || 'Toko') + ' - ' + (data.subDepartemen || 'Staff');
 
       document.getElementById('form-register').reset();
+      populateAddressPickerValues('reg', {});
 
       // Pindahkan tampilan ke form status menunggu persetujuan admin
       switchAuthTab('pending');
@@ -10739,6 +11031,486 @@ function handleRegisterSubmit(e) {
     } else {
       showToast(res.message || "Pendaftaran gagal.", 'error');
     }
+  });
+}
+
+// ============================================================================
+// BATCH 77: SHARED CASCADING ADDRESS PICKER (PROVINSI -> DESA + KODE POS)
+// ============================================================================
+var __wilayahMemCache = {};
+var __addrInputModes = {};
+var __addrLoadSeq = {};
+
+function cleanKodePosClient(raw) {
+  return String(raw || '').replace(/^'+/, '').replace(/\D/g, '').slice(0, 5);
+}
+
+function normalizeWilayahName(name) {
+  return String(name || '')
+    .toUpperCase()
+    .replace(/\bKAB\.\s*/g, 'KABUPATEN ')
+    .replace(/\bDS\.\s*/g, '')
+    .replace(/\bKEL\.\s*/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function composeFullAddressClient(fields) {
+  fields = fields || {};
+  var detail = String(fields.alamatDetail || '').trim();
+  var desa = String(fields.desaKel || '').trim();
+  var kec = String(fields.kecamatan || '').trim();
+  var kab = String(fields.kabKota || '').trim();
+  var prov = String(fields.provinsi || '').trim();
+  var kodePos = cleanKodePosClient(fields.kodePos || '');
+
+  var parts = [];
+  if (detail) parts.push(detail);
+  if (desa) {
+    parts.push(/^(kel\.?|kelurahan|ds\.?|desa)\b/i.test(desa) ? desa : ('Kel./Desa ' + desa));
+  }
+  if (kec) {
+    parts.push(/^(kec\.?|kecamatan)\b/i.test(kec) ? kec : ('Kec. ' + kec));
+  }
+  if (kab) parts.push(kab);
+  if (prov) parts.push(prov);
+
+  var joined = parts.join(', ');
+  if (kodePos) {
+    joined = joined ? (joined + ' ' + kodePos) : kodePos;
+  }
+  return joined;
+}
+
+function fetchWilayahIndonesiaClient(endpointPath, callback) {
+  var cleanPath = String(endpointPath || '').trim().replace(/^\/+/, '');
+  if (!cleanPath) {
+    callback([]);
+    return;
+  }
+  if (__wilayahMemCache[cleanPath]) {
+    callback(__wilayahMemCache[cleanPath]);
+    return;
+  }
+
+  var lsKey = 'gata_wil_v2_' + cleanPath;
+  try {
+    var cachedStr = localStorage.getItem(lsKey);
+    if (cachedStr) {
+      var parsedLs = JSON.parse(cachedStr);
+      if (Array.isArray(parsedLs) && parsedLs.length > 0) {
+        __wilayahMemCache[cleanPath] = parsedLs;
+        callback(parsedLs);
+        return;
+      }
+    }
+  } catch (eLsRead) {}
+
+  var sortList = function(rawList) {
+    var arr = Array.isArray(rawList) ? rawList.slice() : [];
+    arr.sort(function(a, b) {
+      return String(a.name || '').localeCompare(String(b.name || ''), 'id');
+    });
+    return arr;
+  };
+
+  var saveCacheAndReturn = function(list) {
+    var sorted = sortList(list);
+    if (sorted.length > 0) {
+      __wilayahMemCache[cleanPath] = sorted;
+      try {
+        localStorage.setItem(lsKey, JSON.stringify(sorted));
+      } catch (eLsWrite) {}
+    }
+    callback(sorted);
+  };
+
+  var fallbackProxy = function() {
+    if (typeof callBackend === 'function') {
+      callBackend('apiFetchWilayahIndonesia', [cleanPath], function(res) {
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          saveCacheAndReturn(res.data);
+        } else {
+          callback([]);
+        }
+      });
+    } else {
+      callback([]);
+    }
+  };
+
+  if (typeof fetch === 'function') {
+    var url = 'https://www.emsifa.com/api-wilayah-indonesia/v2/' + cleanPath;
+    fetch(url)
+      .then(function(resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function(json) {
+        var list = Array.isArray(json) ? json : (json && Array.isArray(json.data) ? json.data : []);
+        if (list.length > 0) {
+          saveCacheAndReturn(list);
+        } else {
+          fallbackProxy();
+        }
+      })
+      .catch(function() {
+        fallbackProxy();
+      });
+  } else {
+    fallbackProxy();
+  }
+}
+
+function fillSelectWithWilayah(selectEl, list, placeholderText) {
+  if (!selectEl) return;
+  selectEl.innerHTML = '';
+  var defOpt = document.createElement('option');
+  defOpt.value = '';
+  defOpt.textContent = placeholderText || '-- Pilih --';
+  selectEl.appendChild(defOpt);
+
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    var opt = document.createElement('option');
+    opt.value = item.code || item.id || '';
+    opt.textContent = item.name || '';
+    if (item.postal_code) {
+      opt.setAttribute('data-postal-code', cleanKodePosClient(item.postal_code));
+    }
+    selectEl.appendChild(opt);
+  }
+  selectEl.disabled = (list.length === 0);
+}
+
+function resetSelectLevel(selectEl, placeholderText) {
+  if (!selectEl) return;
+  selectEl.innerHTML = '';
+  var opt = document.createElement('option');
+  opt.value = '';
+  opt.textContent = placeholderText || '-- Pilih --';
+  selectEl.appendChild(opt);
+  selectEl.value = '';
+  selectEl.disabled = true;
+}
+
+function getSelectedOptionText(selectEl) {
+  if (!selectEl || !selectEl.value) return '';
+  var idx = selectEl.selectedIndex;
+  if (idx < 0 || !selectEl.options[idx]) return '';
+  return String(selectEl.options[idx].textContent || '').trim();
+}
+
+function selectOptionByWilayahName(selectEl, targetName) {
+  if (!selectEl || !targetName) return '';
+  var targetNorm = normalizeWilayahName(targetName);
+  for (var i = 0; i < selectEl.options.length; i++) {
+    if (!selectEl.options[i].value) continue;
+    var optNorm = normalizeWilayahName(selectEl.options[i].textContent);
+    if (optNorm === targetNorm) {
+      selectEl.value = selectEl.options[i].value;
+      return selectEl.options[i].value;
+    }
+  }
+  return '';
+}
+
+function toggleAddressInputMode(prefix, forceMode, keepValues) {
+  var currentMode = __addrInputModes[prefix] || 'select';
+  var nextMode = forceMode || (currentMode === 'select' ? 'manual' : 'select');
+  __addrInputModes[prefix] = nextMode;
+
+  var selWrap = document.getElementById(prefix + '-addr-select-wrap');
+  var manWrap = document.getElementById(prefix + '-addr-manual-wrap');
+  var btn = document.getElementById(prefix + '-addr-mode-btn');
+
+  if (nextMode === 'manual') {
+    if (!keepValues) {
+      var curVals = collectAddressPickerValues(prefix, 'select');
+      var mProv = document.getElementById(prefix + '-provinsi-manual');
+      var mKab = document.getElementById(prefix + '-kabupaten-manual');
+      var mKec = document.getElementById(prefix + '-kecamatan-manual');
+      var mDesa = document.getElementById(prefix + '-desa-manual');
+      if (mProv && curVals.provinsi) mProv.value = curVals.provinsi;
+      if (mKab && curVals.kabKota) mKab.value = curVals.kabKota;
+      if (mKec && curVals.kecamatan) mKec.value = curVals.kecamatan;
+      if (mDesa && curVals.desaKel) mDesa.value = curVals.desaKel;
+    }
+    if (selWrap) selWrap.style.display = 'none';
+    if (manWrap) manWrap.style.display = 'grid';
+    if (btn) btn.textContent = 'Pilih dari Daftar Wilayah';
+  } else {
+    if (selWrap) selWrap.style.display = 'grid';
+    if (manWrap) manWrap.style.display = 'none';
+    if (btn) btn.textContent = 'Ketik Wilayah Manual';
+  }
+  syncAddressPreviewAndHidden(prefix);
+}
+
+function collectAddressPickerValues(prefix, overrideMode) {
+  var mode = overrideMode || __addrInputModes[prefix] || 'select';
+  var detailEl = document.getElementById(prefix + '-alamat-detail');
+  var kodePosEl = document.getElementById(prefix + '-kode-pos');
+
+  var prov = '', kab = '', kec = '', desa = '';
+  if (mode === 'manual') {
+    prov = (document.getElementById(prefix + '-provinsi-manual') || {}).value || '';
+    kab = (document.getElementById(prefix + '-kabupaten-manual') || {}).value || '';
+    kec = (document.getElementById(prefix + '-kecamatan-manual') || {}).value || '';
+    desa = (document.getElementById(prefix + '-desa-manual') || {}).value || '';
+  } else {
+    prov = getSelectedOptionText(document.getElementById(prefix + '-provinsi'));
+    kab = getSelectedOptionText(document.getElementById(prefix + '-kabupaten'));
+    kec = getSelectedOptionText(document.getElementById(prefix + '-kecamatan'));
+    desa = getSelectedOptionText(document.getElementById(prefix + '-desa'));
+  }
+
+  var out = {
+    alamatDetail: detailEl ? String(detailEl.value || '').trim() : '',
+    provinsi: String(prov).trim(),
+    kabKota: String(kab).trim(),
+    kecamatan: String(kec).trim(),
+    desaKel: String(desa).trim(),
+    kodePos: kodePosEl ? cleanKodePosClient(kodePosEl.value) : ''
+  };
+  out.alamat = composeFullAddressClient(out);
+  return out;
+}
+
+function syncAddressPreviewAndHidden(prefix) {
+  var vals = collectAddressPickerValues(prefix);
+  var hiddenEl = document.getElementById(prefix + '-alamat');
+  var prevEl = document.getElementById(prefix + '-alamat-preview-text');
+  if (hiddenEl) hiddenEl.value = vals.alamat;
+  if (prevEl) prevEl.textContent = vals.alamat || '-';
+}
+
+function initAddressPicker(prefix) {
+  var selProv = document.getElementById(prefix + '-provinsi');
+  var selKab = document.getElementById(prefix + '-kabupaten');
+  var selKec = document.getElementById(prefix + '-kecamatan');
+  var selDesa = document.getElementById(prefix + '-desa');
+  var inpKodePos = document.getElementById(prefix + '-kode-pos');
+  var inpDetail = document.getElementById(prefix + '-alamat-detail');
+  var statusKodePos = document.getElementById(prefix + '-kodepos-status');
+  if (!selProv) return;
+
+  __addrInputModes[prefix] = 'select';
+  __addrLoadSeq[prefix] = 0;
+
+  fetchWilayahIndonesiaClient('provinces.json', function(list) {
+    if (list.length > 0) {
+      fillSelectWithWilayah(selProv, list, '-- Pilih Provinsi --');
+    } else {
+      resetSelectLevel(selProv, '-- Data wilayah gagal dimuat --');
+      toggleAddressInputMode(prefix, 'manual', true);
+    }
+  });
+
+  selProv.addEventListener('change', function() {
+    var code = selProv.value;
+    resetSelectLevel(selKab, '-- Memuat Kab/Kota... --');
+    resetSelectLevel(selKec, '-- Pilih Kab/Kota Dulu --');
+    resetSelectLevel(selDesa, '-- Pilih Kecamatan Dulu --');
+    if (statusKodePos) statusKodePos.textContent = '';
+    syncAddressPreviewAndHidden(prefix);
+    if (!code) {
+      resetSelectLevel(selKab, '-- Pilih Provinsi Dulu --');
+      return;
+    }
+    var seq = ++__addrLoadSeq[prefix];
+    fetchWilayahIndonesiaClient('regencies/' + code + '.json', function(list) {
+      if (seq !== __addrLoadSeq[prefix]) return;
+      fillSelectWithWilayah(selKab, list, '-- Pilih Kabupaten / Kota --');
+      syncAddressPreviewAndHidden(prefix);
+    });
+  });
+
+  selKab.addEventListener('change', function() {
+    var code = selKab.value;
+    resetSelectLevel(selKec, '-- Memuat Kecamatan... --');
+    resetSelectLevel(selDesa, '-- Pilih Kecamatan Dulu --');
+    if (statusKodePos) statusKodePos.textContent = '';
+    syncAddressPreviewAndHidden(prefix);
+    if (!code) {
+      resetSelectLevel(selKec, '-- Pilih Kab/Kota Dulu --');
+      return;
+    }
+    var seq = ++__addrLoadSeq[prefix];
+    fetchWilayahIndonesiaClient('districts/' + code + '.json', function(list) {
+      if (seq !== __addrLoadSeq[prefix]) return;
+      fillSelectWithWilayah(selKec, list, '-- Pilih Kecamatan --');
+      syncAddressPreviewAndHidden(prefix);
+    });
+  });
+
+  selKec.addEventListener('change', function() {
+    var code = selKec.value;
+    resetSelectLevel(selDesa, '-- Memuat Desa/Kelurahan... --');
+    if (statusKodePos) statusKodePos.textContent = '';
+    syncAddressPreviewAndHidden(prefix);
+    if (!code) {
+      resetSelectLevel(selDesa, '-- Pilih Kecamatan Dulu --');
+      return;
+    }
+    var seq = ++__addrLoadSeq[prefix];
+    fetchWilayahIndonesiaClient('villages/' + code + '.json', function(list) {
+      if (seq !== __addrLoadSeq[prefix]) return;
+      fillSelectWithWilayah(selDesa, list, '-- Pilih Desa / Kelurahan --');
+      syncAddressPreviewAndHidden(prefix);
+    });
+  });
+
+  selDesa.addEventListener('change', function() {
+    var idx = selDesa.selectedIndex;
+    var opt = (idx >= 0) ? selDesa.options[idx] : null;
+    var postal = opt ? cleanKodePosClient(opt.getAttribute('data-postal-code') || '') : '';
+    if (postal && inpKodePos) {
+      inpKodePos.value = postal;
+      if (statusKodePos) statusKodePos.textContent = 'Otomatis: ' + postal + ' (bisa diedit)';
+    } else if (statusKodePos) {
+      statusKodePos.textContent = selDesa.value ? 'Silakan isi kode pos manual jika diketahui' : '';
+    }
+    syncAddressPreviewAndHidden(prefix);
+  });
+
+  if (inpKodePos) {
+    inpKodePos.addEventListener('input', function() {
+      var cleaned = cleanKodePosClient(inpKodePos.value);
+      if (inpKodePos.value !== cleaned) inpKodePos.value = cleaned;
+      if (statusKodePos && cleaned.length === 5) statusKodePos.textContent = '';
+      syncAddressPreviewAndHidden(prefix);
+    });
+  }
+
+  if (inpDetail) {
+    inpDetail.addEventListener('input', function() {
+      syncAddressPreviewAndHidden(prefix);
+    });
+  }
+
+  var manualIds = ['-provinsi-manual', '-kabupaten-manual', '-kecamatan-manual', '-desa-manual'];
+  for (var m = 0; m < manualIds.length; m++) {
+    var mEl = document.getElementById(prefix + manualIds[m]);
+    if (mEl) {
+      mEl.addEventListener('input', function() {
+        syncAddressPreviewAndHidden(prefix);
+      });
+    }
+  }
+}
+
+function initAllAddressPickers() {
+  initAddressPicker('reg');
+  initAddressPicker('edit-profile');
+  initAddressPicker('emp');
+}
+
+function populateAddressPickerValues(prefix, srcObj) {
+  var obj = srcObj || {};
+  var rawAlamat = cleanDisplayText(obj.alamat || '');
+  var detail = cleanDisplayText(obj.alamatDetail || '');
+  var prov = cleanDisplayText(obj.provinsi || '');
+  var kab = cleanDisplayText(obj.kabKota || '');
+  var kec = cleanDisplayText(obj.kecamatan || '');
+  var desa = cleanDisplayText(obj.desaKel || '');
+  var kodePos = cleanKodePosClient(obj.kodePos || '');
+
+  // Kompatibilitas alamat lama teks bebas: jangan sampai hilang saat modal dibuka
+  if (!detail && !prov && !kab && !kec && !desa && rawAlamat) {
+    detail = rawAlamat;
+  }
+
+  var selProv = document.getElementById(prefix + '-provinsi');
+  var selKab = document.getElementById(prefix + '-kabupaten');
+  var selKec = document.getElementById(prefix + '-kecamatan');
+  var selDesa = document.getElementById(prefix + '-desa');
+  var inpDetail = document.getElementById(prefix + '-alamat-detail');
+  var inpKodePos = document.getElementById(prefix + '-kode-pos');
+  var statusKodePos = document.getElementById(prefix + '-kodepos-status');
+
+  if (inpDetail) inpDetail.value = detail;
+  if (inpKodePos) inpKodePos.value = kodePos;
+  if (statusKodePos) statusKodePos.textContent = '';
+
+  var mProv = document.getElementById(prefix + '-provinsi-manual');
+  var mKab = document.getElementById(prefix + '-kabupaten-manual');
+  var mKec = document.getElementById(prefix + '-kecamatan-manual');
+  var mDesa = document.getElementById(prefix + '-desa-manual');
+  if (mProv) mProv.value = prov;
+  if (mKab) mKab.value = kab;
+  if (mKec) mKec.value = kec;
+  if (mDesa) mDesa.value = desa;
+
+  var seq = ++__addrLoadSeq[prefix];
+  if (!prov && !kab && !kec && !desa) {
+    resetSelectLevel(selKab, '-- Pilih Provinsi Dulu --');
+    resetSelectLevel(selKec, '-- Pilih Kab/Kota Dulu --');
+    resetSelectLevel(selDesa, '-- Pilih Kecamatan Dulu --');
+    if (selProv && selProv.options.length > 1) {
+      toggleAddressInputMode(prefix, 'select', true);
+      selProv.value = '';
+    } else if (selProv) {
+      fetchWilayahIndonesiaClient('provinces.json', function(provList) {
+        if (seq !== __addrLoadSeq[prefix]) return;
+        if (provList && provList.length > 0) {
+          fillSelectWithWilayah(selProv, provList, '-- Pilih Provinsi --');
+          toggleAddressInputMode(prefix, 'select', true);
+        }
+      });
+    }
+    syncAddressPreviewAndHidden(prefix);
+    return;
+  }
+
+  toggleAddressInputMode(prefix, 'select', true);
+  var fallbackToManual = function() {
+    if (seq !== __addrLoadSeq[prefix]) return;
+    toggleAddressInputMode(prefix, 'manual', true);
+  };
+
+  fetchWilayahIndonesiaClient('provinces.json', function(provList) {
+    if (seq !== __addrLoadSeq[prefix]) return;
+    if (!provList || provList.length === 0) { fallbackToManual(); return; }
+    fillSelectWithWilayah(selProv, provList, '-- Pilih Provinsi --');
+    var provCode = selectOptionByWilayahName(selProv, prov);
+    if (!provCode) { fallbackToManual(); return; }
+    syncAddressPreviewAndHidden(prefix);
+    if (!kab) return;
+
+    fetchWilayahIndonesiaClient('regencies/' + provCode + '.json', function(kabList) {
+      if (seq !== __addrLoadSeq[prefix]) return;
+      if (!kabList || kabList.length === 0) { fallbackToManual(); return; }
+      fillSelectWithWilayah(selKab, kabList, '-- Pilih Kabupaten / Kota --');
+      var kabCode = selectOptionByWilayahName(selKab, kab);
+      if (!kabCode) { fallbackToManual(); return; }
+      syncAddressPreviewAndHidden(prefix);
+      if (!kec) return;
+
+      fetchWilayahIndonesiaClient('districts/' + kabCode + '.json', function(kecList) {
+        if (seq !== __addrLoadSeq[prefix]) return;
+        if (!kecList || kecList.length === 0) { fallbackToManual(); return; }
+        fillSelectWithWilayah(selKec, kecList, '-- Pilih Kecamatan --');
+        var kecCode = selectOptionByWilayahName(selKec, kec);
+        if (!kecCode) { fallbackToManual(); return; }
+        syncAddressPreviewAndHidden(prefix);
+        if (!desa) return;
+
+        fetchWilayahIndonesiaClient('villages/' + kecCode + '.json', function(desaList) {
+          if (seq !== __addrLoadSeq[prefix]) return;
+          if (!desaList || desaList.length === 0) { fallbackToManual(); return; }
+          fillSelectWithWilayah(selDesa, desaList, '-- Pilih Desa / Kelurahan --');
+          var desaCode = selectOptionByWilayahName(selDesa, desa);
+          if (!desaCode) { fallbackToManual(); return; }
+          if (inpKodePos && !cleanKodePosClient(inpKodePos.value)) {
+            var opt = selDesa.options[selDesa.selectedIndex];
+            var autoPostal = opt ? cleanKodePosClient(opt.getAttribute('data-postal-code') || '') : '';
+            if (autoPostal) inpKodePos.value = autoPostal;
+          }
+          syncAddressPreviewAndHidden(prefix);
+        });
+      });
+    });
   });
 }
 
@@ -11215,8 +11987,7 @@ function openModalEditProfileStaff() {
   document.getElementById('edit-profile-email').value = cleanDisplayText(user.email) || '';
   var elProfHp = document.getElementById('edit-profile-no-hp');
   if (elProfHp) elProfHp.value = cleanDisplayPhone(user.noHp || user.phone || user.telepon || '');
-  var elProfAlamat = document.getElementById('edit-profile-alamat');
-  if (elProfAlamat) elProfAlamat.value = cleanDisplayText(user.alamat || '');
+  populateAddressPickerValues('edit-profile', user);
   document.getElementById('edit-profile-tgl-lahir').value = user.tanggalLahir || '';
   document.getElementById('edit-profile-password').value = '';
 
@@ -11313,7 +12084,11 @@ function handleSaveStaffProfile(e) {
   var email = document.getElementById('edit-profile-email').value.trim();
   var rawNoHp = document.getElementById('edit-profile-no-hp') ? document.getElementById('edit-profile-no-hp').value.trim() : '';
   var noHp = cleanDisplayPhone(rawNoHp);
-  var alamat = document.getElementById('edit-profile-alamat') ? document.getElementById('edit-profile-alamat').value.trim() : '';
+  var profAddr = collectAddressPickerValues('edit-profile');
+  if (profAddr.kodePos && !/^\d{5}$/.test(profAddr.kodePos)) {
+    showToast("Kode Pos harus terdiri dari 5 digit angka (atau kosongkan jika belum tahu).", 'warning');
+    return;
+  }
   var tglLahir = document.getElementById('edit-profile-tgl-lahir').value;
   var pass = document.getElementById('edit-profile-password').value;
   var fotoProfil = document.getElementById('edit-profile-photo-base64').value;
@@ -11338,7 +12113,13 @@ function handleSaveStaffProfile(e) {
     email: email,
     noHp: noHp,
     phone: noHp,
-    alamat: alamat,
+    alamat: profAddr.alamat,
+    alamatDetail: profAddr.alamatDetail,
+    provinsi: profAddr.provinsi,
+    kabKota: profAddr.kabKota,
+    kecamatan: profAddr.kecamatan,
+    desaKel: profAddr.desaKel,
+    kodePos: profAddr.kodePos,
     tanggalLahir: tglLahir,
     password: pass,
     fotoProfil: fotoProfil
@@ -11360,7 +12141,13 @@ function handleSaveStaffProfile(e) {
         appState.currentUser.email = res.user.email;
         appState.currentUser.noHp = cleanDisplayPhone(res.user.noHp !== undefined ? res.user.noHp : noHp);
         appState.currentUser.phone = appState.currentUser.noHp;
-        appState.currentUser.alamat = cleanDisplayText(res.user.alamat !== undefined ? res.user.alamat : alamat);
+        appState.currentUser.alamat = cleanDisplayText(res.user.alamat !== undefined ? res.user.alamat : profAddr.alamat);
+        appState.currentUser.alamatDetail = cleanDisplayText(res.user.alamatDetail !== undefined ? res.user.alamatDetail : profAddr.alamatDetail);
+        appState.currentUser.provinsi = cleanDisplayText(res.user.provinsi !== undefined ? res.user.provinsi : profAddr.provinsi);
+        appState.currentUser.kabKota = cleanDisplayText(res.user.kabKota !== undefined ? res.user.kabKota : profAddr.kabKota);
+        appState.currentUser.kecamatan = cleanDisplayText(res.user.kecamatan !== undefined ? res.user.kecamatan : profAddr.kecamatan);
+        appState.currentUser.desaKel = cleanDisplayText(res.user.desaKel !== undefined ? res.user.desaKel : profAddr.desaKel);
+        appState.currentUser.kodePos = cleanDisplayText(res.user.kodePos !== undefined ? res.user.kodePos : profAddr.kodePos);
         appState.currentUser.tanggalLahir = res.user.tanggalLahir;
         if (res.user.badges) appState.currentUser.badges = res.user.badges;
         if (res.user.fotoProfil !== undefined) appState.currentUser.fotoProfil = res.user.fotoProfil;
@@ -11370,7 +12157,13 @@ function handleSaveStaffProfile(e) {
         appState.currentUser.email = email;
         appState.currentUser.noHp = noHp;
         appState.currentUser.phone = noHp;
-        appState.currentUser.alamat = alamat;
+        appState.currentUser.alamat = profAddr.alamat;
+        appState.currentUser.alamatDetail = profAddr.alamatDetail;
+        appState.currentUser.provinsi = profAddr.provinsi;
+        appState.currentUser.kabKota = profAddr.kabKota;
+        appState.currentUser.kecamatan = profAddr.kecamatan;
+        appState.currentUser.desaKel = profAddr.desaKel;
+        appState.currentUser.kodePos = profAddr.kodePos;
         appState.currentUser.tanggalLahir = tglLahir;
         appState.currentUser.fotoProfil = fotoProfil;
       }
@@ -13436,7 +14229,7 @@ function submitAttendanceRecord(photoBase64) {
 }
 
 function loadStaffHistoryTable() {
-  callBackend('apiGetAttendanceHistory', [appState.currentUser.nip, appState.currentUser.role, 'ALL', 'ALL', '', '', 1, 10], function(res) {
+  callBackend('apiGetAttendanceHistory', [appState.currentUser.nip, appState.currentUser.role, 'ALL', 'ALL', '', '', 1, 10, 'ALL', 'ALL', 'DATE_DESC'], function(res) {
     if (res && res.success) {
       var tbody = document.getElementById('tbody-staff-history');
       if (!tbody) return;
@@ -14129,7 +14922,7 @@ function loadAdminAttendance(page) {
   var end = document.getElementById('filter-end-date') ? document.getElementById('filter-end-date').value : '';
   var dept = document.getElementById('filter-departemen') ? document.getElementById('filter-departemen').value : 'ALL';
   var subdept = document.getElementById('filter-subdepartemen') ? document.getElementById('filter-subdepartemen').value : 'ALL';
-  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DEPT_ASC';
+  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
   callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, page, 15, dept, subdept, sortBy], function(res) {
     if (res && res.success) {
@@ -14353,7 +15146,7 @@ function handlePrintPdf() {
   var end = document.getElementById('filter-end-date') ? document.getElementById('filter-end-date').value : '';
   var dept = document.getElementById('filter-departemen') ? document.getElementById('filter-departemen').value : 'ALL';
   var subdept = document.getElementById('filter-subdepartemen') ? document.getElementById('filter-subdepartemen').value : 'ALL';
-  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DEPT_ASC';
+  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
   showToast("Menyiapkan dokumen PDF resmi Laporan Presensi sesuai filter...", 'info');
 
@@ -14487,7 +15280,7 @@ function handleExportXlsx() {
   var end = document.getElementById('filter-end-date') ? document.getElementById('filter-end-date').value : '';
   var dept = document.getElementById('filter-departemen') ? document.getElementById('filter-departemen').value : 'ALL';
   var subdept = document.getElementById('filter-subdepartemen') ? document.getElementById('filter-subdepartemen').value : 'ALL';
-  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DEPT_ASC';
+  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
   showToast("Menyiapkan ekspor seluruh data presensi (semua halaman)...", 'info');
 
@@ -16084,7 +16877,7 @@ function reloadAdminPhotoGallery() {
   var end = document.getElementById('filter-end-date') ? document.getElementById('filter-end-date').value : '';
   var dept = document.getElementById('filter-departemen') ? document.getElementById('filter-departemen').value : 'ALL';
   var subdept = document.getElementById('filter-subdepartemen') ? document.getElementById('filter-subdepartemen').value : 'ALL';
-  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DEPT_ASC';
+  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
   callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, 1, 100, dept, subdept, sortBy], function(res) {
     if (res && res.success && res.data && res.data.length > 0) {
@@ -17435,7 +18228,7 @@ function exportKaryawanExcel() {
 
     try {
       var exportData = [
-        ["NIP", "NAMA LENGKAP", "EMAIL / USERNAME", "NO. HP / WHATSAPP", "ALAMAT LENGKAP", "DEPARTEMEN", "SUB-DEPARTEMEN (JABATAN)", "KODE CABANG", "CABANG / TOKO PENEMPATAN", "TANGGAL MASUK", "LAMA BEKERJA (MASA KERJA)", "STATUS AKUN"]
+        ["NIP", "NAMA LENGKAP", "EMAIL / USERNAME", "NO. HP / WHATSAPP", "ALAMAT LENGKAP", "ALAMAT DETAIL", "DESA / KELURAHAN", "KECAMATAN", "KABUPATEN / KOTA", "PROVINSI", "KODE POS", "DEPARTEMEN", "SUB-DEPARTEMEN (JABATAN)", "KODE CABANG", "CABANG / TOKO PENEMPATAN", "TANGGAL MASUK", "LAMA BEKERJA (MASA KERJA)", "STATUS AKUN"]
       ];
 
       for (var i = 0; i < rawList.length; i++) {
@@ -17463,6 +18256,12 @@ function exportKaryawanExcel() {
           row.email || row.username,
           cleanDisplayPhone(row.noHp || row.phone || row.telepon || '') || '-',
           cleanDisplayText(row.alamat || '') || '-',
+          cleanDisplayText(row.alamatDetail || '') || '-',
+          cleanDisplayText(row.desaKel || '') || '-',
+          cleanDisplayText(row.kecamatan || '') || '-',
+          cleanDisplayText(row.kabKota || '') || '-',
+          cleanDisplayText(row.provinsi || '') || '-',
+          cleanDisplayText(row.kodePos || '') || '-',
           row.departemen || 'Toko',
           row.subDepartemen || row.role,
           bCode,
@@ -17475,7 +18274,7 @@ function exportKaryawanExcel() {
 
       var ws = XLSX.utils.aoa_to_sheet(exportData);
       ws['!cols'] = [
-        {wch: 15}, {wch: 26}, {wch: 26}, {wch: 18}, {wch: 32}, {wch: 16}, {wch: 24}, {wch: 16}, {wch: 28}, {wch: 16}, {wch: 26}, {wch: 16}
+        {wch: 15}, {wch: 26}, {wch: 26}, {wch: 18}, {wch: 36}, {wch: 28}, {wch: 20}, {wch: 20}, {wch: 24}, {wch: 20}, {wch: 12}, {wch: 16}, {wch: 24}, {wch: 16}, {wch: 28}, {wch: 16}, {wch: 26}, {wch: 16}
       ];
 
       var wb = XLSX.utils.book_new();
@@ -17499,7 +18298,7 @@ function openAddEmployeeModal() {
   document.getElementById('emp-orig-nip').value = "";
   document.getElementById('modal-emp-title').innerText = "Tambah Karyawan Baru";
   document.getElementById('form-employee').reset();
-  if (document.getElementById('emp-alamat')) document.getElementById('emp-alamat').value = '';
+  populateAddressPickerValues('emp', {});
 
   var nipEl = document.getElementById('emp-nip');
   if (nipEl) {
@@ -17549,7 +18348,7 @@ function openEditEmployeeModal(nip) {
   document.getElementById('emp-password').placeholder = 'Kosongkan jika tidak ingin ganti';
   document.getElementById('emp-email').value = emp.email || '';
   document.getElementById('emp-phone').value = cleanDisplayPhone(emp.noHp || emp.phone || emp.telepon || '');
-  if (document.getElementById('emp-alamat')) document.getElementById('emp-alamat').value = cleanDisplayText(emp.alamat || '');
+  populateAddressPickerValues('emp', emp);
   document.getElementById('emp-dept').value = emp.departemen || 'Toko';
 
   updateEmpSubDepOptions();
@@ -17629,6 +18428,11 @@ function handleEmployeeFormSubmit(e) {
   e.preventDefault();
   var isEdit = document.getElementById('emp-is-edit').value === "true";
   var nip = isEdit ? document.getElementById('emp-orig-nip').value : document.getElementById('emp-nip').value;
+  var empAddr = collectAddressPickerValues('emp');
+  if (empAddr.kodePos && !/^\d{5}$/.test(empAddr.kodePos)) {
+    showToast("Kode Pos harus terdiri dari 5 digit angka (atau kosongkan).", 'warning');
+    return;
+  }
 
   var data = {
     isEdit: isEdit,
@@ -17639,7 +18443,13 @@ function handleEmployeeFormSubmit(e) {
     email: document.getElementById('emp-email').value,
     phone: cleanDisplayPhone(document.getElementById('emp-phone').value),
     noHp: cleanDisplayPhone(document.getElementById('emp-phone').value),
-    alamat: document.getElementById('emp-alamat') ? document.getElementById('emp-alamat').value.trim() : '',
+    alamat: empAddr.alamat,
+    alamatDetail: empAddr.alamatDetail,
+    provinsi: empAddr.provinsi,
+    kabKota: empAddr.kabKota,
+    kecamatan: empAddr.kecamatan,
+    desaKel: empAddr.desaKel,
+    kodePos: empAddr.kodePos,
     departemen: document.getElementById('emp-dept').value,
     subDepartemen: document.getElementById('emp-subdep').value,
     cabangId: document.getElementById('emp-cabang').value,
@@ -20595,7 +21405,25 @@ function simulateLocalBackend(funcName, args, callback) {
       var isSuperPass = (p === window.__mockSuperAdminPass);
 
       if (isSuperUser && isSuperPass) {
-        mockLoginCallback({ nip: 'SUPERADMIN', nama: 'Super Administrator', username: window.__mockSuperAdminUser, role: 'Super Admin', departemen: 'Management', subDepartemen: 'Super Admin', cabangId: 'ALL', alamat: window.__mockSuperAdminAddress || '', badges: ['Super Admin', 'Pencetus Sistem'], hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'] });
+        var saAddr = window.__mockSuperAdminAddressObj || {};
+        mockLoginCallback({
+          nip: 'SUPERADMIN',
+          nama: 'Super Administrator',
+          username: window.__mockSuperAdminUser,
+          role: 'Super Admin',
+          departemen: 'Management',
+          subDepartemen: 'Super Admin',
+          cabangId: 'ALL',
+          alamat: saAddr.alamat || window.__mockSuperAdminAddress || '',
+          alamatDetail: saAddr.alamatDetail || '',
+          provinsi: saAddr.provinsi || '',
+          kabKota: saAddr.kabKota || '',
+          kecamatan: saAddr.kecamatan || '',
+          desaKel: saAddr.desaKel || '',
+          kodePos: saAddr.kodePos || '',
+          badges: ['Super Admin', 'Pencetus Sistem'],
+          hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil']
+        });
         return;
       }
       // Check user hasil registrasi lokal / update password
@@ -20625,6 +21453,12 @@ function simulateLocalBackend(funcName, args, callback) {
               noHp: cleanDisplayPhone(muItem.noHp || muItem.phone || ''),
               phone: cleanDisplayPhone(muItem.noHp || muItem.phone || ''),
               alamat: muItem.alamat || '',
+              alamatDetail: muItem.alamatDetail || '',
+              provinsi: muItem.provinsi || '',
+              kabKota: muItem.kabKota || '',
+              kecamatan: muItem.kecamatan || '',
+              desaKel: muItem.desaKel || '',
+              kodePos: muItem.kodePos || '',
               role: muItem.subDepartemen || muItem.role || 'Karyawan Toko',
               departemen: muItem.departemen || 'Toko',
               subDepartemen: muItem.subDepartemen || 'Karyawan Toko',
@@ -20638,15 +21472,15 @@ function simulateLocalBackend(funcName, args, callback) {
       }
       // 2. Kepala Toko (Target 8.5 jam, multi-session, NIP diawali 0)
       else if ((rawU === '081990001' || uNormalized === '81990001') && p === 'karyawan123') {
-        mockLoginCallback({ nip: '081990001', nama: 'Rahmat Santoso (Kepala Toko)', username: 'rahmat', alamat: 'Jl. Merdeka No. 12, Bandung', role: 'Kepala Toko', departemen: 'Toko', subDepartemen: 'Kepala Toko', cabangId: 'Multi-Cabang', badges: ['Kepala Toko Teladan', 'Multi-Cabang'], hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'] });
+        mockLoginCallback({ nip: '081990001', nama: 'Rahmat Santoso (Kepala Toko)', username: 'rahmat', alamat: 'Jl. Merdeka No. 12, Kel./Desa Babakan Ciamis, Kec. Sumur Bandung, Kota Bandung, Jawa Barat 40117', alamatDetail: 'Jl. Merdeka No. 12', provinsi: 'JAWA BARAT', kabKota: 'KOTA BANDUNG', kecamatan: 'SUMUR BANDUNG', desaKel: 'BABAKAN CIAMIS', kodePos: '40117', role: 'Kepala Toko', departemen: 'Toko', subDepartemen: 'Kepala Toko', cabangId: 'Multi-Cabang', badges: ['Kepala Toko Teladan', 'Multi-Cabang'], hakAkses: ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'] });
       }
       // 3. Driver (Pakem: Presensi, Riwayat, Driver Visit, Izin, Edit Profil - Slip Terkunci)
       else if ((rawU === '051995003' || uNormalized === '51995003') && p === 'karyawan123') {
-        mockLoginCallback({ nip: '051995003', nama: 'Budi Santoso (Driver)', username: 'budi', alamat: 'Jl. Soekarno Hatta No. 88, Bandung', role: 'Driver', departemen: 'Gudang', subDepartemen: 'Driver', cabangId: 'CBG-001', badges: ['Driver Handal', 'Rute Tercepat'], hakAkses: ['presensi', 'riwayat', 'kunjungan', 'izincuti', 'edit_profil'] });
+        mockLoginCallback({ nip: '051995003', nama: 'Budi Santoso (Driver)', username: 'budi', alamat: 'Jl. Soekarno Hatta No. 88, Kel./Desa Pasteur, Kec. Sukajadi, Kota Bandung, Jawa Barat 40161', alamatDetail: 'Jl. Soekarno Hatta No. 88', provinsi: 'JAWA BARAT', kabKota: 'KOTA BANDUNG', kecamatan: 'SUKAJADI', desaKel: 'PASTEUR', kodePos: '40161', role: 'Driver', departemen: 'Gudang', subDepartemen: 'Driver', cabangId: 'CBG-001', badges: ['Driver Handal', 'Rute Tercepat'], hakAkses: ['presensi', 'riwayat', 'kunjungan', 'izincuti', 'edit_profil'] });
       }
       // 4. Karyawan Toko Biasa (Pakem: Presensi, Riwayat, Izin, Edit Profil - Slip Terkunci)
       else if ((rawU === '101998002' || u === 'siti') && p === 'karyawan123') {
-        mockLoginCallback({ nip: '101998002', nama: 'Siti Rahma', username: 'siti', email: 'siti@gmail.com', alamat: 'Jl. Cihampelas No. 45, Bandung', role: 'Karyawan Toko', departemen: 'Toko', subDepartemen: 'Karyawan Toko', cabangId: 'CBG-001', badges: ['Staff Terdisiplin', 'Absensi Perdana'], hakAkses: ['presensi', 'riwayat', 'izincuti', 'edit_profil'] });
+        mockLoginCallback({ nip: '101998002', nama: 'Siti Rahma', username: 'siti', email: 'siti@gmail.com', alamat: 'Jl. Cihampelas No. 45, Kel./Desa Cipaganti, Kec. Coblong, Kota Bandung, Jawa Barat 40131', alamatDetail: 'Jl. Cihampelas No. 45', provinsi: 'JAWA BARAT', kabKota: 'KOTA BANDUNG', kecamatan: 'COBLONG', desaKel: 'CIPAGANTI', kodePos: '40131', role: 'Karyawan Toko', departemen: 'Toko', subDepartemen: 'Karyawan Toko', cabangId: 'CBG-001', badges: ['Staff Terdisiplin', 'Absensi Perdana'], hakAkses: ['presensi', 'riwayat', 'izincuti', 'edit_profil'] });
       } else {
         // Kredensial tidak cocok
         callback({
@@ -20672,6 +21506,12 @@ function simulateLocalBackend(funcName, args, callback) {
         noHp: regMockHp,
         phone: regMockHp,
         alamat: d.alamat || '',
+        alamatDetail: d.alamatDetail || '',
+        provinsi: d.provinsi || '',
+        kabKota: d.kabKota || '',
+        kecamatan: d.kecamatan || '',
+        desaKel: d.desaKel || '',
+        kodePos: d.kodePos || '',
         departemen: d.departemen || 'Toko',
         subDepartemen: d.subDepartemen || 'Karyawan Toko',
         role: d.subDepartemen || 'Karyawan Toko',
@@ -20980,12 +21820,20 @@ function simulateLocalBackend(funcName, args, callback) {
       var profNip = args[0];
       var profData = args[1] || {};
 
+      var addrKeys = ['alamat', 'alamatDetail', 'provinsi', 'kabKota', 'kecamatan', 'desaKel', 'kodePos'];
       if (String(profNip).toUpperCase() === 'SUPERADMIN') {
         if (profData.password && String(profData.password).trim() !== '') {
           window.__mockSuperAdminPass = String(profData.password).trim();
         }
         if (profData.username && String(profData.username).trim() !== '') {
           window.__mockSuperAdminUser = String(profData.username).trim();
+        }
+        if (!window.__mockSuperAdminAddressObj) window.__mockSuperAdminAddressObj = {};
+        for (var ak = 0; ak < addrKeys.length; ak++) {
+          var akName = addrKeys[ak];
+          if (profData[akName] !== undefined) {
+            window.__mockSuperAdminAddressObj[akName] = String(profData[akName]).trim();
+          }
         }
         if (profData.alamat !== undefined) {
           window.__mockSuperAdminAddress = String(profData.alamat).trim();
@@ -21005,8 +21853,11 @@ function simulateLocalBackend(funcName, args, callback) {
                 window.__mockUsers[mu].noHp = mHp;
                 window.__mockUsers[mu].phone = mHp;
               }
-              if (profData.alamat !== undefined) {
-                window.__mockUsers[mu].alamat = String(profData.alamat).trim();
+              for (var ak2 = 0; ak2 < addrKeys.length; ak2++) {
+                var akName2 = addrKeys[ak2];
+                if (profData[akName2] !== undefined) {
+                  window.__mockUsers[mu][akName2] = String(profData[akName2]).trim();
+                }
               }
             }
           }
@@ -21024,8 +21875,11 @@ function simulateLocalBackend(funcName, args, callback) {
               window.__masterMockUsers[i].noHp = mHp2;
               window.__masterMockUsers[i].phone = mHp2;
             }
-            if (profData.alamat !== undefined) {
-              window.__masterMockUsers[i].alamat = String(profData.alamat).trim();
+            for (var ak3 = 0; ak3 < addrKeys.length; ak3++) {
+              var akName3 = addrKeys[ak3];
+              if (profData[akName3] !== undefined) {
+                window.__masterMockUsers[i][akName3] = String(profData[akName3]).trim();
+              }
             }
             if (profData.password && String(profData.password).trim() !== '') {
               window.__masterMockUsers[i].password = String(profData.password).trim();
@@ -21037,7 +21891,9 @@ function simulateLocalBackend(funcName, args, callback) {
         }
       }
       var resMockHp = cleanDisplayPhone((profData.noHp !== undefined) ? profData.noHp : (profData.phone !== undefined ? profData.phone : (appState.currentUser ? appState.currentUser.noHp : '')));
-      var resMockAlamat = (profData.alamat !== undefined) ? String(profData.alamat).trim() : (appState.currentUser ? (appState.currentUser.alamat || '') : '');
+      var pickMockAddr = function(k) {
+        return (profData[k] !== undefined) ? String(profData[k]).trim() : (appState.currentUser ? (appState.currentUser[k] || '') : '');
+      };
       callback({
         success: true,
         message: "Profil dan password Anda berhasil diperbarui ke database!",
@@ -21048,7 +21904,13 @@ function simulateLocalBackend(funcName, args, callback) {
           email: profData.email,
           noHp: resMockHp,
           phone: resMockHp,
-          alamat: resMockAlamat,
+          alamat: pickMockAddr('alamat'),
+          alamatDetail: pickMockAddr('alamatDetail'),
+          provinsi: pickMockAddr('provinsi'),
+          kabKota: pickMockAddr('kabKota'),
+          kecamatan: pickMockAddr('kecamatan'),
+          desaKel: pickMockAddr('desaKel'),
+          kodePos: pickMockAddr('kodePos'),
           tanggalLahir: profData.tanggalLahir,
           fotoProfil: profData.fotoProfil || (appState.currentUser ? appState.currentUser.fotoProfil : ''),
           hakAkses: (appState.currentUser ? appState.currentUser.hakAkses : ['presensi', 'riwayat', 'slip', 'izincuti', 'edit_profil'])
@@ -21370,7 +22232,7 @@ function simulateLocalBackend(funcName, args, callback) {
       var shiftFilter = args[3] || 'ALL';
       var deptFilter = args[8] || 'ALL';
       var subdeptFilter = args[9] || 'ALL';
-      var sortBy = args[10] || 'DEPT_ASC';
+      var sortBy = args[10] || 'DATE_DESC';
 
       if (!window.__mockAttendanceHistory) {
         window.__mockAttendanceHistory = getInitialMockAttendanceList();
@@ -21396,7 +22258,9 @@ function simulateLocalBackend(funcName, args, callback) {
         filtered.sort(function(a, b) {
           var d = a.departemen.localeCompare(b.departemen);
           if (d !== 0) return d;
-          return a.subDepartemen.localeCompare(b.subDepartemen);
+          var s = a.subDepartemen.localeCompare(b.subDepartemen);
+          if (s !== 0) return s;
+          return (b.timestampMasuk || '').localeCompare(a.timestampMasuk || '');
         });
       } else if (sortBy === 'DURASI_DESC') {
         filtered.sort(function(a, b) { return b.lamaMenit - a.lamaMenit; });
@@ -21405,7 +22269,7 @@ function simulateLocalBackend(funcName, args, callback) {
       } else if (sortBy === 'NAME_ASC') {
         filtered.sort(function(a, b) { return a.nama.localeCompare(b.nama); });
       } else if (sortBy === 'DATE_DESC') {
-        filtered.sort(function(a, b) { return b.timestampMasuk.localeCompare(a.timestampMasuk); });
+        filtered.sort(function(a, b) { return (b.timestampMasuk || '').localeCompare(a.timestampMasuk || ''); });
       }
 
       callback({
@@ -21646,6 +22510,12 @@ function simulateLocalBackend(funcName, args, callback) {
               email: uObj.email || '',
               noHp: uObj.noHp || uObj.phone || '',
               alamat: uObj.alamat || '',
+              alamatDetail: uObj.alamatDetail || '',
+              provinsi: uObj.provinsi || '',
+              kabKota: uObj.kabKota || '',
+              kecamatan: uObj.kecamatan || '',
+              desaKel: uObj.desaKel || '',
+              kodePos: uObj.kodePos || '',
               departemen: uObj.departemen || 'Toko',
               subDepartemen: uObj.subDepartemen || 'Karyawan Toko',
               cabangId: uObj.cabangId || 'CBG-001',
@@ -21666,7 +22536,15 @@ function simulateLocalBackend(funcName, args, callback) {
           var mUser = (item.username || '').toLowerCase().indexOf(q) !== -1;
           var mEmail = (item.email || '').toLowerCase().indexOf(q) !== -1;
           var mHp = String(item.noHp || item.phone || '').toLowerCase().indexOf(q) !== -1;
-          var mAlamat = String(item.alamat || '').toLowerCase().indexOf(q) !== -1;
+          var mAlamat = (
+            String(item.alamat || '') + ' ' +
+            String(item.alamatDetail || '') + ' ' +
+            String(item.provinsi || '') + ' ' +
+            String(item.kabKota || '') + ' ' +
+            String(item.kecamatan || '') + ' ' +
+            String(item.desaKel || '') + ' ' +
+            String(item.kodePos || '')
+          ).toLowerCase().indexOf(q) !== -1;
           if (!mNip && !mNama && !mUser && !mEmail && !mHp && !mAlamat) return false;
         }
         return true;
@@ -22096,7 +22974,13 @@ function simulateLocalBackend(funcName, args, callback) {
             var mockEmpHp = cleanDisplayPhone(empD.phone !== undefined ? empD.phone : (empD.noHp !== undefined ? empD.noHp : (window.__masterMockUsers[i].noHp || '')));
             window.__masterMockUsers[i].phone = mockEmpHp;
             window.__masterMockUsers[i].noHp = mockEmpHp;
-            if (empD.alamat !== undefined) window.__masterMockUsers[i].alamat = String(empD.alamat).trim();
+            var empAddrFields = ['alamat', 'alamatDetail', 'provinsi', 'kabKota', 'kecamatan', 'desaKel', 'kodePos'];
+            for (var eaf = 0; eaf < empAddrFields.length; eaf++) {
+              var eafName = empAddrFields[eaf];
+              if (empD[eafName] !== undefined) {
+                window.__masterMockUsers[i][eafName] = String(empD[eafName]).trim();
+              }
+            }
             window.__masterMockUsers[i].departemen = empD.departemen;
             window.__masterMockUsers[i].subDepartemen = empD.subDepartemen;
             window.__masterMockUsers[i].role = empD.subDepartemen;
@@ -22117,6 +23001,12 @@ function simulateLocalBackend(funcName, args, callback) {
           phone: cleanDisplayPhone(empD.phone || empD.noHp || ''),
           noHp: cleanDisplayPhone(empD.phone || empD.noHp || ''),
           alamat: empD.alamat ? String(empD.alamat).trim() : '',
+          alamatDetail: empD.alamatDetail ? String(empD.alamatDetail).trim() : '',
+          provinsi: empD.provinsi ? String(empD.provinsi).trim() : '',
+          kabKota: empD.kabKota ? String(empD.kabKota).trim() : '',
+          kecamatan: empD.kecamatan ? String(empD.kecamatan).trim() : '',
+          desaKel: empD.desaKel ? String(empD.desaKel).trim() : '',
+          kodePos: empD.kodePos ? String(empD.kodePos).trim() : '',
           departemen: empD.departemen,
           subDepartemen: empD.subDepartemen,
           role: empD.subDepartemen,
@@ -22302,6 +23192,52 @@ function simulateLocalBackend(funcName, args, callback) {
         serverTimeWib: formatWibClockParts(nowMock).fullStr,
         serverTimezone: 'Asia/Jakarta'
       });
+    } else if (funcName === 'apiFetchWilayahIndonesia') {
+      var mockWilPath = String(args[0] || '').trim();
+      var mockWilMap = {
+        'provinces.json': [
+          { code: '32', name: 'JAWA BARAT' },
+          { code: '35', name: 'JAWA TIMUR' },
+          { code: '31', name: 'DKI JAKARTA' }
+        ],
+        'regencies/35.json': [
+          { code: '35.22', province_code: '35', name: 'KABUPATEN BOJONEGORO' },
+          { code: '35.78', province_code: '35', name: 'KOTA SURABAYA' }
+        ],
+        'districts/35.22.json': [
+          { code: '35.22.14', regency_code: '35.22', name: 'BOJONEGORO' },
+          { code: '35.22.09', regency_code: '35.22', name: 'KANOR' },
+          { code: '35.22.12', regency_code: '35.22', name: 'KAPAS' },
+          { code: '35.22.10', regency_code: '35.22', name: 'SUMBERREJO' }
+        ],
+        'villages/35.22.09.json': [
+          { code: '35.22.09.2001', district_code: '35.22.09', name: 'SUMBERWANGI', postal_code: '62193' },
+          { code: '35.22.09.2002', district_code: '35.22.09', name: 'KANOR', postal_code: '62193' }
+        ],
+        'villages/35.22.14.json': [
+          { code: '35.22.14.1001', district_code: '35.22.14', name: 'KEPATIHAN', postal_code: '62111' },
+          { code: '35.22.14.1002', district_code: '35.22.14', name: 'NGROWO', postal_code: '62119' }
+        ],
+        'regencies/32.json': [
+          { code: '32.73', province_code: '32', name: 'KOTA BANDUNG' }
+        ],
+        'districts/32.73.json': [
+          { code: '32.73.01', regency_code: '32.73', name: 'SUKAJADI' },
+          { code: '32.73.17', regency_code: '32.73', name: 'SUMUR BANDUNG' },
+          { code: '32.73.02', regency_code: '32.73', name: 'COBLONG' }
+        ],
+        'villages/32.73.01.json': [
+          { code: '32.73.01.1001', district_code: '32.73.01', name: 'CIPEDES', postal_code: '40162' },
+          { code: '32.73.01.1002', district_code: '32.73.01', name: 'PASTEUR', postal_code: '40161' }
+        ],
+        'villages/32.73.17.json': [
+          { code: '32.73.17.1001', district_code: '32.73.17', name: 'BABAKAN CIAMIS', postal_code: '40117' }
+        ],
+        'villages/32.73.02.json': [
+          { code: '32.73.02.1001', district_code: '32.73.02', name: 'CIPAGANTI', postal_code: '40131' }
+        ]
+      };
+      callback({ success: true, data: mockWilMap[mockWilPath] || [] });
     } else if (funcName === 'destroySessionToken' || funcName === 'apiLogout') {
       callback({
         success: true,
