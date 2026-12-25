@@ -1442,6 +1442,7 @@ body {
 .export-actions {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .btn-export-pdf, .btn-export-excel {
@@ -2025,6 +2026,7 @@ body {
   height: 100%;
   object-fit: cover;
   transform: none;
+  filter: brightness(1.08) contrast(1.04) saturate(1.06);
 }
 
 #camera-video.camera-mirrored {
@@ -3550,13 +3552,50 @@ body {
     justify-content: center;
   }
 
-  .export-actions {
-    width: 100%;
+  .rekap-mode-switcher {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    box-sizing: border-box;
   }
 
-  .btn-export-pdf, .btn-export-excel {
-    flex: 1;
-    justify-content: center;
+  .rekap-mode-switcher > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 8px !important;
+    font-size: 0.76rem !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+  }
+
+  .export-actions {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .export-actions > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 9px 8px !important;
+    font-size: 0.76rem !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    flex: none !important;
+  }
+
+  .filter-card,
+  .table-card,
+  .table-top-scroll-bar,
+  .pagination-bar {
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   /* Penataan Kolom Formulir Rapi & Mobile-Friendly di Layar HP */
@@ -5675,6 +5714,160 @@ body.sidebar-drawer-open .admin-sidebar-layout {
   }
 }
 
+@media (max-width: 360px) {
+  .export-actions,
+  .rekap-mode-switcher {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Modal Proses & Pilihan Buka File Laporan */
+.report-delivery-card {
+  max-width: 500px;
+  width: 95%;
+}
+
+.report-delivery-state {
+  text-align: center;
+}
+
+.report-spinner {
+  width: 42px;
+  height: 42px;
+  margin: 4px auto 0;
+  border-radius: 50%;
+  border: 3.5px solid #ccfbf1;
+  border-top-color: #0f766e;
+  animation: spin 0.8s linear infinite;
+}
+
+.report-ready-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.9), rgba(240, 249, 255, 0.9));
+  border: 1px solid rgba(15, 118, 110, 0.22);
+  margin-bottom: 12px;
+}
+
+.report-file-badge {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #0f766e;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.report-file-badge.is-xlsx {
+  background: #047857;
+}
+
+.report-file-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.report-file-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #0f172a;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.report-file-info {
+  font-size: 0.74rem;
+  color: #475569;
+  margin-top: 3px;
+}
+
+.report-delivery-hint {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: #475569;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.report-delivery-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-act-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.report-delivery-preview-wrap {
+  margin-top: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  text-align: left;
+}
+
+.report-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.report-preview-close {
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #475569;
+}
+
+.report-delivery-preview-body {
+  max-height: 300px;
+  overflow: auto;
+  padding: 8px;
+  font-size: 0.74rem;
+}
+
+.report-preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.report-preview-table th,
+.report-preview-table td {
+  border: 1px solid #cbd5e1;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+.report-preview-table th {
+  background: #0f766e;
+  color: #ffffff;
+}
+
 @media (max-width: 768px) {
   body {
     background-attachment: scroll;
@@ -6690,7 +6883,7 @@ body.sidebar-drawer-open .admin-sidebar-layout {
           <div id="tab-rekap" class="admin-tab-content active">
 
         <!-- Mode Switcher: Rekap Transaksi Harian vs Laporan Bulanan Per Karyawan -->
-        <div style="display: flex; gap: 10px; margin-bottom: 20px; background: #f8fafc; padding: 6px; border-radius: 12px; border: 1px solid #e2e8f0; width: fit-content; max-width: 100%; flex-wrap: wrap;">
+        <div class="rekap-mode-switcher" style="display: flex; gap: 10px; margin-bottom: 20px; background: #f8fafc; padding: 6px; border-radius: 12px; border: 1px solid #e2e8f0; width: fit-content; max-width: 100%; flex-wrap: wrap;">
           <button type="button" id="btn-mode-laporan-harian" class="btn-primary" onclick="switchLaporanMode('HARIAN')" style="border-radius: 8px; padding: 8px 18px; font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             <span>📋 Rekap Harian Presensi</span>
@@ -9160,6 +9353,59 @@ body.sidebar-drawer-open .admin-sidebar-layout {
           </a>
           <button type="button" class="btn-secondary" onclick="closeModalViewAttendancePhoto()">Tutup</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROSES & PILIHAN BUKA FILE LAPORAN (MOBILE-FRIENDLY) -->
+  <div id="modal-report-delivery" class="modal-overlay">
+    <div class="modal-card report-delivery-card">
+      <div class="modal-header">
+        <h3 id="report-delivery-title" style="margin: 0; font-size: 1.05rem; color: #0f172a;">Menyiapkan Laporan</h3>
+        <button type="button" class="modal-close-btn" onclick="closeReportDeliveryModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 18px;">
+        <div id="report-delivery-loading" class="report-delivery-state">
+          <div class="report-spinner"></div>
+          <h4 id="report-delivery-loading-title" style="margin: 12px 0 4px; color: #0f172a; font-size: 0.98rem;">Mengambil Data Laporan...</h4>
+          <p id="report-delivery-loading-sub" style="margin: 0; color: #64748b; font-size: 0.82rem; line-height: 1.45;">Mohon tunggu, sistem sedang menyusun berkas laporan untuk perangkat Anda.</p>
+        </div>
+
+        <div id="report-delivery-ready" class="report-delivery-state" style="display: none;">
+          <div class="report-ready-banner">
+            <div class="report-file-badge" id="report-delivery-badge">PDF</div>
+            <div class="report-file-meta">
+              <div class="report-file-name" id="report-delivery-filename">-</div>
+              <div class="report-file-info" id="report-delivery-fileinfo">Berkas siap dibuka atau dibagikan</div>
+            </div>
+          </div>
+          <p class="report-delivery-hint" id="report-delivery-hint">Unduhan otomatis telah dijalankan. Pilih opsi di bawah untuk langsung membuka atau membagikan berkas ini di HP Anda:</p>
+          <div class="report-delivery-actions">
+            <button type="button" id="btn-report-open-file" class="btn-primary report-act-btn" onclick="openDeliveredReportFile()">
+              <span>Buka File</span>
+            </button>
+            <button type="button" id="btn-report-share-file" class="btn-secondary report-act-btn" onclick="shareDeliveredReportFile()">
+              <span>Buka di Aplikasi / Bagikan</span>
+            </button>
+            <button type="button" id="btn-report-download-again" class="btn-secondary report-act-btn" onclick="downloadDeliveredReportAgain()">
+              <span>Unduh Ulang</span>
+            </button>
+          </div>
+          <div id="report-delivery-preview-wrap" class="report-delivery-preview-wrap" style="display: none;">
+            <div class="report-preview-head">
+              <span id="report-preview-head-label">Pratinjau Cepat Berkas</span>
+              <button type="button" class="report-preview-close" onclick="toggleReportPreviewPane(false)" aria-label="Tutup Pratinjau">&times;</button>
+            </div>
+            <div id="report-delivery-preview-body" class="report-delivery-preview-body"></div>
+          </div>
+        </div>
+
+        <div id="report-delivery-error" class="report-delivery-state" style="display: none;">
+          <p id="report-delivery-error-msg" style="margin: 0; color: #b91c1c; font-weight: 600; font-size: 0.86rem;">Gagal menyiapkan laporan.</p>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn-secondary" onclick="closeReportDeliveryModal()">Tutup</button>
       </div>
     </div>
   </div>
@@ -13735,6 +13981,52 @@ function drawImageSmartCrop(ctx, mediaEl, targetWidth, targetHeight, isMirrored)
   }
 }
 
+function applyAutoFaceBeautifyAndClarity(ctx, width, height) {
+  try {
+    var sX = Math.floor(width * 0.25);
+    var sY = Math.floor(height * 0.2);
+    var sW = Math.max(20, Math.floor(width * 0.5));
+    var sH = Math.max(20, Math.floor(height * 0.5));
+    var imgData = ctx.getImageData(sX, sY, sW, sH);
+    var px = imgData.data;
+    var sumLuma = 0;
+    var samples = 0;
+    for (var i = 0; i < px.length; i += 16) {
+      sumLuma += (0.299 * px[i]) + (0.587 * px[i + 1]) + (0.114 * px[i + 2]);
+      samples++;
+    }
+    var avgLuma = samples > 0 ? (sumLuma / samples) : 128;
+    var brightGain = 1.03;
+    if (avgLuma < 85) brightGain = 1.22;
+    else if (avgLuma < 120) brightGain = 1.14;
+    else if (avgLuma < 155) brightGain = 1.08;
+
+    var off = document.createElement('canvas');
+    off.width = width;
+    off.height = height;
+    var octx = off.getContext('2d');
+    octx.drawImage(ctx.canvas, 0, 0);
+
+    // Lapisan dasar dengan auto-brightness, kontras, dan warna wajah segar
+    ctx.save();
+    if (typeof ctx.filter !== 'undefined') {
+      ctx.filter = 'brightness(' + brightGain + ') contrast(1.06) saturate(1.07)';
+    }
+    ctx.drawImage(off, 0, 0);
+    ctx.restore();
+
+    // Lapisan soft skin-smoothing halus agar wajah bersih alami tanpa mengubah identitas asli
+    ctx.save();
+    if (typeof ctx.filter !== 'undefined') {
+      ctx.filter = 'blur(1.4px) brightness(' + (brightGain + 0.04).toFixed(2) + ')';
+    }
+    ctx.globalAlpha = 0.16;
+    ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(off, 0, 0);
+    ctx.restore();
+  } catch (eEnhance) {}
+}
+
 function takeSnapshot() {
   // Deteksi jika pengguna mengubah jam HP di tengah proses kamera sedang terbuka
   if (appState.timeVerifiedAtPerfMs !== null && typeof performance !== 'undefined' && performance.now) {
@@ -13753,8 +14045,8 @@ function takeSnapshot() {
   var canvas = document.getElementById('camera-canvas');
   if (!video || !canvas) return;
 
-  var width = 640;
-  var height = 480;
+  var width = 720;
+  var height = 540;
   canvas.width = width;
   canvas.height = height;
 
@@ -13762,13 +14054,14 @@ function takeSnapshot() {
   // Mirror hanya untuk kamera depan (user); kamera belakang jangan dibalik agar tulisan/lokasi terbaca normal
   var isFrontCamera = (appState.cameraFacingMode !== 'environment');
   drawImageSmartCrop(ctx, video, width, height, isFrontCamera);
+  applyAutoFaceBeautifyAndClarity(ctx, width, height);
 
   drawPhotoWatermark(ctx, width, height);
 
   playSuccessChime();
   triggerHapticFeedback();
 
-  var base64Data = canvas.toDataURL('image/jpeg', 0.85);
+  var base64Data = canvas.toDataURL('image/jpeg', 0.86);
   closeCameraModal();
   processAttendancePhotoCaptured(base64Data);
 }
@@ -14915,7 +15208,7 @@ function handleAdminDeptFilterChange() {
   loadAdminAttendance(1);
 }
 
-function loadAdminAttendance(page) {
+function loadAdminAttendance(page, onLoadedCallback) {
   var cbg = document.getElementById('filter-cabang') ? document.getElementById('filter-cabang').value : 'ALL';
   var shift = document.getElementById('filter-shift') ? document.getElementById('filter-shift').value : 'ALL';
   var start = document.getElementById('filter-start-date') ? document.getElementById('filter-start-date').value : '';
@@ -14928,6 +15221,9 @@ function loadAdminAttendance(page) {
     if (res && res.success) {
       appState.currentAttendanceList = res.data;
       appState.adminCurrentPage = res.page || page || 1;
+      appState.adminTotalPages = res.totalPages || 1;
+      appState.adminTotalAttendanceRows = (res.total !== undefined) ? res.total : res.data.length;
+      appState.adminAttendancePageSize = 15;
       var tbody = document.getElementById('tbody-admin-attendance');
       tbody.innerHTML = '';
       document.getElementById('pagination-info-text').innerText = 'Menampilkan ' + res.data.length + ' dari ' + res.total + ' data';
@@ -14936,6 +15232,7 @@ function loadAdminAttendance(page) {
         tbody.innerHTML = '<tr class="empty-table-row"><td colspan="11" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada catatan presensi yang cocok.</td></tr>';
         renderPaginationControls(1, 0);
         if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
+        if (typeof onLoadedCallback === 'function') onLoadedCallback([]);
         return;
       }
 
@@ -15014,6 +15311,9 @@ function loadAdminAttendance(page) {
 
       renderPaginationControls(res.page, res.totalPages);
       if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
+      if (typeof onLoadedCallback === 'function') onLoadedCallback(res.data);
+    } else {
+      if (typeof onLoadedCallback === 'function') onLoadedCallback(null);
     }
   });
 }
@@ -15148,14 +15448,16 @@ function handlePrintPdf() {
   var subdept = document.getElementById('filter-subdepartemen') ? document.getElementById('filter-subdepartemen').value : 'ALL';
   var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
-  showToast("Menyiapkan dokumen PDF resmi Laporan Presensi sesuai filter...", 'info');
+  showReportLoadingModal("Laporan Rekap Presensi (PDF)", "Mengambil data presensi sesuai filter dari server...");
 
   callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, 1, 99999, dept, subdept, sortBy], function(res) {
     var rawList = (res && res.success && res.data && res.data.length > 0) ? res.data : (appState.currentAttendanceList || []);
     if (!rawList || rawList.length === 0) {
+      showReportErrorModal("Tidak ada data presensi yang sesuai filter untuk dicetak ke PDF.");
       showToast("Tidak ada data presensi yang sesuai filter untuk dicetak ke PDF.", 'warning');
       return;
     }
+    updateReportLoadingStatus("Merakit " + rawList.length + " baris data ke dokumen PDF...");
 
     var cLogo = appState.settings.COMPANY_LOGO || appState.settings.LOGO_URL || '';
     var cName = appState.settings.NAMA_PERUSAHAAN || appState.settings.APP_NAME || 'GATA FROZEN';
@@ -15245,6 +15547,7 @@ function handlePrintPdf() {
 
     // Hindari batas tinggi kanvas browser untuk > 250 baris dengan membuka jendela PDF multi-halaman bersih
     if (rawList.length > 250) {
+      closeReportDeliveryModal();
       showToast("Data berjumlah " + rawList.length + " baris (>250): membuka pratinjau Cetak PDF multi-halaman agar semua halaman utuh (pilih Simpan sebagai PDF).", 'info');
       fallbackFilteredPrintWindow(cName, cAddr, cTelp, cEmail, cLogo, fullReportHtml);
       return;
@@ -15282,14 +15585,16 @@ function handleExportXlsx() {
   var subdept = document.getElementById('filter-subdepartemen') ? document.getElementById('filter-subdepartemen').value : 'ALL';
   var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
-  showToast("Menyiapkan ekspor seluruh data presensi (semua halaman)...", 'info');
+  showReportLoadingModal("Ekspor Rekap Presensi (Excel)", "Mengambil seluruh data presensi sesuai filter...");
 
   callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, 1, 99999, dept, subdept, sortBy], function(res) {
     var rawList = (res && res.success && res.data && res.data.length > 0) ? res.data : (appState.currentAttendanceList || []);
     if (!rawList || rawList.length === 0) {
+      showReportErrorModal("Tidak ada data presensi yang sesuai filter untuk diekspor.");
       showToast("Tidak ada data presensi yang sesuai filter untuk diekspor.", 'warning');
       return;
     }
+    updateReportLoadingStatus("Menyusun " + rawList.length + " baris ke file Excel (.xlsx)...");
 
     try {
       var exportRows = rawList.map(function(item, idx) {
@@ -15395,10 +15700,12 @@ function handleExportXlsx() {
       var wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Rekap_Presensi_Lengkap");
       var todayStr = new Date().toISOString().substring(0, 10);
-      XLSX.writeFile(wb, "Rekap_Presensi_Lengkap_Semua_Data_" + todayStr + ".xlsx");
+      var xlsxFileName = "Rekap_Presensi_Lengkap_Semua_Data_" + todayStr + ".xlsx";
+      deliverWorkbookWithPrompt(wb, xlsxFileName, "Rekap Presensi Lengkap (Excel)", exportRows.length + " baris data presensi");
       showToast("Berhasil mengekspor SEMUA " + exportRows.length + " data presensi (seluruh halaman) ke Excel!", 'success');
       playSuccessChime();
     } catch (err) {
+      showReportErrorModal("Gagal ekspor XLSX: " + err.message);
       showToast("Gagal ekspor XLSX: " + err.message, 'error');
     }
   });
@@ -15792,6 +16099,291 @@ function formatBranchCodeAndName(rawBranch, explicitDisplay, explicitName) {
   return raw;
 }
 
+// ============================================================================
+// BATCH 79: MODAL PROSES MENGAMBIL LAPORAN & PILIHAN BUKA FILE (MOBILE-FRIENDLY)
+// ============================================================================
+var __reportDeliveryState = {
+  blob: null,
+  blobUrl: '',
+  filename: '',
+  mimeType: '',
+  previewHtml: '',
+  isPdf: false
+};
+
+function formatReportFileSize(bytes) {
+  if (!bytes || bytes <= 0) return '0 KB';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return Math.round(bytes / 1024) + ' KB';
+  return (bytes / 1048576).toFixed(2) + ' MB';
+}
+
+function escapeReportHtmlCell(val) {
+  return String(val === null || val === undefined ? '' : val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function buildPreviewTableHtmlFromWorksheet(ws) {
+  if (!ws || typeof XLSX === 'undefined') return '';
+  try {
+    var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }) || [];
+    if (!rows.length) return '';
+    var maxRows = Math.min(rows.length, 25);
+    var html = '<table class="report-preview-table"><tbody>';
+    for (var r = 0; r < maxRows; r++) {
+      var row = rows[r] || [];
+      var maxCols = Math.min(row.length, 14);
+      if (maxCols === 0) continue;
+      var tag = (r === 0) ? 'th' : 'td';
+      html += '<tr>';
+      for (var c = 0; c < maxCols; c++) {
+        html += '<' + tag + '>' + escapeReportHtmlCell(row[c]) + '</' + tag + '>';
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    if (rows.length > maxRows) {
+      html += '<div style="margin-top:6px; font-size:0.72rem; color:#64748b;">Menampilkan ' + maxRows + ' baris pertama dari ' + rows.length + ' baris. Gunakan tombol <strong>Buka di Aplikasi / Bagikan</strong> untuk membuka seluruh isi di Excel/Sheets.</div>';
+    }
+    return html;
+  } catch (ePrev) {
+    return '';
+  }
+}
+
+function revokeReportBlobUrl() {
+  if (__reportDeliveryState.blobUrl) {
+    try { URL.revokeObjectURL(__reportDeliveryState.blobUrl); } catch (eRev) {}
+    __reportDeliveryState.blobUrl = '';
+  }
+}
+
+function toggleReportPreviewPane(show) {
+  var wrap = document.getElementById('report-delivery-preview-wrap');
+  if (wrap) wrap.style.display = show ? 'block' : 'none';
+}
+
+function showReportLoadingModal(title, subtitle) {
+  var modal = document.getElementById('modal-report-delivery');
+  if (!modal) return;
+  revokeReportBlobUrl();
+  __reportDeliveryState.blob = null;
+  __reportDeliveryState.filename = '';
+  __reportDeliveryState.mimeType = '';
+  __reportDeliveryState.previewHtml = '';
+
+  var tEl = document.getElementById('report-delivery-title');
+  var ltEl = document.getElementById('report-delivery-loading-title');
+  var lsEl = document.getElementById('report-delivery-loading-sub');
+  if (tEl) tEl.innerText = title || 'Menyiapkan Laporan';
+  if (ltEl) ltEl.innerText = 'Mengambil & Merakit Berkas...';
+  if (lsEl) lsEl.innerText = subtitle || 'Mohon tunggu sebentar...';
+
+  var loadEl = document.getElementById('report-delivery-loading');
+  var readyEl = document.getElementById('report-delivery-ready');
+  var errEl = document.getElementById('report-delivery-error');
+  if (loadEl) loadEl.style.display = 'block';
+  if (readyEl) readyEl.style.display = 'none';
+  if (errEl) errEl.style.display = 'none';
+  toggleReportPreviewPane(false);
+  modal.classList.add('active');
+}
+
+function updateReportLoadingStatus(subtitle) {
+  var lsEl = document.getElementById('report-delivery-loading-sub');
+  if (lsEl && subtitle) lsEl.innerText = subtitle;
+}
+
+function showReportErrorModal(errMsg) {
+  var modal = document.getElementById('modal-report-delivery');
+  if (!modal || !modal.classList.contains('active')) return;
+  var loadEl = document.getElementById('report-delivery-loading');
+  var readyEl = document.getElementById('report-delivery-ready');
+  var errEl = document.getElementById('report-delivery-error');
+  var msgEl = document.getElementById('report-delivery-error-msg');
+  if (loadEl) loadEl.style.display = 'none';
+  if (readyEl) readyEl.style.display = 'none';
+  if (errEl) errEl.style.display = 'block';
+  if (msgEl) msgEl.innerText = errMsg || 'Gagal menyiapkan berkas laporan.';
+}
+
+function closeReportDeliveryModal() {
+  var modal = document.getElementById('modal-report-delivery');
+  if (modal) modal.classList.remove('active');
+  toggleReportPreviewPane(false);
+}
+
+function triggerBlobPhysicalDownload(blobUrl, filename) {
+  if (!blobUrl) return;
+  var a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename || 'Laporan_GATA';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function() {
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }, 500);
+}
+
+function deliverGeneratedReportBlob(opts) {
+  opts = opts || {};
+  var blob = opts.blob;
+  var filename = opts.filename || 'Laporan_GATA';
+  var mimeType = opts.mimeType || (blob ? blob.type : 'application/octet-stream');
+  var isPdf = (mimeType.indexOf('pdf') !== -1 || /\.pdf$/i.test(filename));
+
+  revokeReportBlobUrl();
+  var blobUrl = URL.createObjectURL(blob);
+  __reportDeliveryState = {
+    blob: blob,
+    blobUrl: blobUrl,
+    filename: filename,
+    mimeType: mimeType,
+    previewHtml: opts.previewHtml || '',
+    isPdf: isPdf
+  };
+
+  if (opts.autoDownload !== false) {
+    triggerBlobPhysicalDownload(blobUrl, filename);
+  }
+
+  var modal = document.getElementById('modal-report-delivery');
+  if (!modal) return;
+  var tEl = document.getElementById('report-delivery-title');
+  var badgeEl = document.getElementById('report-delivery-badge');
+  var nameEl = document.getElementById('report-delivery-filename');
+  var infoEl = document.getElementById('report-delivery-fileinfo');
+  var hintEl = document.getElementById('report-delivery-hint');
+  var openBtn = document.getElementById('btn-report-open-file');
+  var shareBtn = document.getElementById('btn-report-share-file');
+
+  if (tEl) tEl.innerText = opts.title || 'Laporan Siap';
+  if (badgeEl) {
+    badgeEl.innerText = isPdf ? 'PDF' : 'XLSX';
+    badgeEl.classList.toggle('is-xlsx', !isPdf);
+  }
+  if (nameEl) nameEl.innerText = filename;
+  if (infoEl) infoEl.innerText = (opts.subtitleInfo ? opts.subtitleInfo + ' • ' : '') + formatReportFileSize(blob.size);
+  if (hintEl) {
+    hintEl.innerText = isPdf
+      ? 'Berkas PDF siap. Ketuk "Buka File" untuk melihat langsung, atau gunakan "Buka di Aplikasi / Bagikan" di HP.'
+      : 'Berkas Excel siap. Ketuk "Buka di Aplikasi / Bagikan" untuk langsung membuka di Excel/Sheets/WPS di HP Anda, atau ketuk "Buka File" untuk pratinjau cepat.';
+  }
+  if (openBtn) {
+    openBtn.style.display = (isPdf || __reportDeliveryState.previewHtml) ? 'inline-flex' : 'none';
+    openBtn.innerText = isPdf ? '👁️ Buka File PDF' : '👁️ Pratinjau Cepat Tabel';
+  }
+  if (shareBtn) {
+    var canShareFiles = !!(typeof File !== 'undefined' && navigator.share && navigator.canShare);
+    shareBtn.innerText = canShareFiles ? '📤 Buka di Aplikasi / Bagikan' : '💾 Simpan / Unduh ke Perangkat';
+  }
+
+  var loadEl = document.getElementById('report-delivery-loading');
+  var readyEl = document.getElementById('report-delivery-ready');
+  var errEl = document.getElementById('report-delivery-error');
+  if (loadEl) loadEl.style.display = 'none';
+  if (errEl) errEl.style.display = 'none';
+  if (readyEl) readyEl.style.display = 'block';
+  toggleReportPreviewPane(false);
+  modal.classList.add('active');
+}
+
+function openDeliveredReportFile() {
+  var st = __reportDeliveryState;
+  if (!st || !st.blobUrl) return;
+  if (st.isPdf) {
+    var opened = window.open(st.blobUrl, '_blank');
+    if (!opened) {
+      var body = document.getElementById('report-delivery-preview-body');
+      var lbl = document.getElementById('report-preview-head-label');
+      if (lbl) lbl.innerText = 'Pratinjau Dokumen PDF';
+      if (body) {
+        body.innerHTML = '<iframe src="' + st.blobUrl + '" style="width:100%; height:360px; border:none; border-radius:6px;"></iframe>';
+      }
+      toggleReportPreviewPane(true);
+    }
+  } else if (st.previewHtml) {
+    var bodyEx = document.getElementById('report-delivery-preview-body');
+    var lblEx = document.getElementById('report-preview-head-label');
+    if (lblEx) lblEx.innerText = 'Pratinjau Tabel Excel';
+    if (bodyEx) bodyEx.innerHTML = st.previewHtml;
+    toggleReportPreviewPane(true);
+  }
+}
+
+function shareDeliveredReportFile() {
+  var st = __reportDeliveryState;
+  if (!st || !st.blob) return;
+  if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+    try {
+      var fileObj = new File([st.blob], st.filename, { type: st.mimeType });
+      if (navigator.canShare({ files: [fileObj] })) {
+        navigator.share({
+          files: [fileObj],
+          title: st.filename,
+          text: 'Laporan GATA Presensi: ' + st.filename
+        }).catch(function(err) {
+          if (err && err.name === 'AbortError') return;
+          triggerBlobPhysicalDownload(st.blobUrl, st.filename);
+          showToast('Menu buka aplikasi tidak tersedia, berkas diunduh ke penyimpanan.', 'info');
+        });
+        return;
+      }
+    } catch (eShare) {}
+  }
+  triggerBlobPhysicalDownload(st.blobUrl, st.filename);
+  showToast('Perangkat ini mengunduh berkas langsung ke folder Download.', 'info');
+}
+
+function downloadDeliveredReportAgain() {
+  var st = __reportDeliveryState;
+  if (!st || !st.blobUrl) return;
+  triggerBlobPhysicalDownload(st.blobUrl, st.filename);
+  showToast('Mengunduh ulang ' + st.filename + '...', 'success');
+}
+
+function deliverWorkbookWithPrompt(wb, filename, reportTitle, subtitleInfo) {
+  var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  var blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  var firstSheet = (wb.SheetNames && wb.SheetNames.length > 0) ? wb.Sheets[wb.SheetNames[0]] : null;
+  var previewHtml = buildPreviewTableHtmlFromWorksheet(firstSheet);
+  deliverGeneratedReportBlob({
+    title: reportTitle || 'Laporan Excel Siap',
+    filename: filename,
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    blob: blob,
+    previewHtml: previewHtml,
+    subtitleInfo: subtitleInfo || '',
+    autoDownload: true
+  });
+}
+
+function renderHtml2PdfWithModal(cloneWrapper, opt, title, successMsg, fallbackFn) {
+  showReportLoadingModal(title || 'Menyiapkan Dokumen PDF', 'Merender tata letak PDF agar siap dibuka...');
+  setTimeout(function() {
+    html2pdf().set(opt).from(cloneWrapper).outputPdf('blob').then(function(pdfBlob) {
+      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
+      deliverGeneratedReportBlob({
+        title: title || 'Dokumen PDF Siap',
+        filename: opt.filename || 'Dokumen_GATA.pdf',
+        mimeType: 'application/pdf',
+        blob: pdfBlob,
+        autoDownload: true
+      });
+      showToast(successMsg || ("Berkas PDF (" + opt.filename + ") siap dibuka / diunduh!"), "success");
+      playSuccessChime();
+    }).catch(function(err) {
+      console.warn("html2pdf error, fallback to print window:", err);
+      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
+      closeReportDeliveryModal();
+      if (typeof fallbackFn === 'function') fallbackFn();
+    });
+  }, 60);
+}
+
 /**
  * Helper bersama anti-blank untuk ekspor PDF via html2pdf/html2canvas:
  * Membiarkan cloneWrapper terlepas (detached) dengan lebar 100% agar ditangani
@@ -15868,17 +16460,7 @@ function renderCleanPdfFromElement(cloneWrapper, targetWidth, pdfFileName, orien
     pagebreak: { mode: ['css', 'legacy'] }
   };
 
-  setTimeout(function() {
-    html2pdf().set(opt).from(cloneWrapper).save().then(function() {
-      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
-      showToast(successMsg || ("Berkas PDF (" + pdfFileName + ") berhasil diunduh!"), "success");
-      playSuccessChime();
-    }).catch(function(err) {
-      console.warn("html2pdf error, fallback to print window:", err);
-      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
-      if (typeof fallbackFn === 'function') fallbackFn();
-    });
-  }, 60);
+  renderHtml2PdfWithModal(cloneWrapper, opt, 'Dokumen PDF (' + pdfFileName + ')', successMsg, fallbackFn);
 }
 
 function printEmployeeMonthlyReportPdf() {
@@ -15899,7 +16481,7 @@ function printEmployeeMonthlyReportPdf() {
     ? 'Laporan_Presensi_Semua_Karyawan_' + rep.bulanText + '_' + rep.tahun + '.pdf'
     : 'Laporan_Presensi_' + (rep.employee ? String(rep.employee.nama).replace(/[^a-zA-Z0-9]/g, '_') : 'Karyawan') + '_' + rep.bulanText + '_' + rep.tahun + '.pdf';
 
-  showToast("Menyiapkan berkas PDF resmi laporan presensi...", "info");
+  showReportLoadingModal("Laporan Presensi Bulanan (PDF)", "Merakit laporan PDF bulanan...");
 
   var targetWidth = rep.isAll ? 1080 : 780;
   var cloneWrapper = document.createElement('div');
@@ -16172,6 +16754,7 @@ function exportEmployeeMonthlyReportExcel() {
     return;
   }
 
+  showReportLoadingModal("Laporan Presensi Bulanan (Excel)", "Menyusun berkas Excel laporan bulanan...");
   try {
     var ws;
     var filename = '';
@@ -16446,10 +17029,11 @@ function exportEmployeeMonthlyReportExcel() {
 
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Laporan_Presensi");
-    XLSX.writeFile(wb, filename);
-    showToast("Berkas Excel '" + filename + "' berhasil diunduh!", 'success');
+    deliverWorkbookWithPrompt(wb, filename, "Laporan Presensi Bulanan (Excel)");
+    showToast("Berkas Excel '" + filename + "' siap dibuka / diunduh!", 'success');
     playSuccessChime();
   } catch (err) {
+    showReportErrorModal("Gagal ekspor Excel: " + err.message);
     showToast("Gagal ekspor Excel: " + err.message, 'error');
   }
 }
@@ -16737,7 +17321,16 @@ function viewAdminPhotoFromTable(index, rowId) {
   var counterEl = document.getElementById('photo-nav-counter');
   if (counterEl) {
     var tot = (appState.currentAttendanceList && appState.currentAttendanceList.length) ? appState.currentAttendanceList.length : 1;
-    counterEl.innerText = (currentAdminPhotoIndex + 1) + ' / ' + tot;
+    var pageNow = appState.adminCurrentPage || 1;
+    var totPages = appState.adminTotalPages || 1;
+    var pageSizeNow = appState.adminAttendancePageSize || 15;
+    var totRows = appState.adminTotalAttendanceRows || tot;
+    if (totPages > 1) {
+      var globalPos = ((pageNow - 1) * pageSizeNow) + currentAdminPhotoIndex + 1;
+      counterEl.innerText = 'Data ' + globalPos + ' / ' + totRows + ' (Hal. ' + pageNow + '/' + totPages + ')';
+    } else {
+      counterEl.innerText = (currentAdminPhotoIndex + 1) + ' / ' + tot;
+    }
   }
 
   openModalViewAttendancePhoto(photoUrl, cleanRowNama, cleanRowNip, tgl, row.shift, row.gps);
@@ -16803,16 +17396,69 @@ function viewAdminPhotoByIndex(index) {
 }
 
 function navigateAdminPhotoModal(step) {
+  if (window.__isPhotoPagingBusy) return;
   var list = (window.__activePhotoSource === 'table')
     ? (appState.currentAttendanceList || [])
     : ((window.__galleryAttendanceList && window.__galleryAttendanceList.length > 0) ? window.__galleryAttendanceList : (appState.currentAttendanceList || []));
   if (!list || list.length === 0) return;
+
   var newIdx = currentAdminPhotoIndex + step;
-  if (newIdx < 0) newIdx = list.length - 1;
-  if (newIdx >= list.length) newIdx = 0;
   if (window.__activePhotoSource === 'table') {
+    var curP = appState.adminCurrentPage || 1;
+    var totP = appState.adminTotalPages || 1;
+    var loadTargetPage = null;
+    var openFirst = true;
+
+    if (newIdx >= list.length) {
+      if (curP < totP) {
+        loadTargetPage = curP + 1;
+        openFirst = true;
+      } else if (totP > 1) {
+        loadTargetPage = 1;
+        openFirst = true;
+      } else {
+        newIdx = 0;
+      }
+    } else if (newIdx < 0) {
+      if (curP > 1) {
+        loadTargetPage = curP - 1;
+        openFirst = false;
+      } else if (totP > 1) {
+        loadTargetPage = totP;
+        openFirst = false;
+      } else {
+        newIdx = list.length - 1;
+      }
+    }
+
+    if (loadTargetPage !== null) {
+      window.__isPhotoPagingBusy = true;
+      var btnPrev = document.getElementById('btn-photo-nav-prev');
+      var btnNext = document.getElementById('btn-photo-nav-next');
+      var counterEl = document.getElementById('photo-nav-counter');
+      if (btnPrev) btnPrev.disabled = true;
+      if (btnNext) btnNext.disabled = true;
+      if (counterEl) counterEl.innerText = 'Memuat Hal. ' + loadTargetPage + '...';
+
+      loadAdminAttendance(loadTargetPage, function(newList) {
+        window.__isPhotoPagingBusy = false;
+        if (btnPrev) btnPrev.disabled = false;
+        if (btnNext) btnNext.disabled = false;
+        if (newList && newList.length > 0) {
+          var targetIdx = openFirst ? 0 : (newList.length - 1);
+          viewAdminPhotoFromTable(targetIdx);
+        } else {
+          showToast('Gagal memuat halaman foto berikutnya.', 'warning');
+          viewAdminPhotoFromTable(currentAdminPhotoIndex);
+        }
+      });
+      return;
+    }
+
     viewAdminPhotoFromTable(newIdx);
   } else {
+    if (newIdx < 0) newIdx = list.length - 1;
+    if (newIdx >= list.length) newIdx = 0;
     viewAdminPhotoByIndex(newIdx);
   }
 }
@@ -16879,7 +17525,7 @@ function reloadAdminPhotoGallery() {
   var subdept = document.getElementById('filter-subdepartemen') ? document.getElementById('filter-subdepartemen').value : 'ALL';
   var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
-  callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, 1, 100, dept, subdept, sortBy], function(res) {
+  callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, 1, 500, dept, subdept, sortBy], function(res) {
     if (res && res.success && res.data && res.data.length > 0) {
       window.__galleryAttendanceList = res.data;
       if (!appState.currentAttendanceList || appState.currentAttendanceList.length === 0) {
@@ -18213,7 +18859,7 @@ function exportKaryawanExcel() {
   var status = document.getElementById('filter-karyawan-status') ? document.getElementById('filter-karyawan-status').value : 'ALL';
   var q = document.getElementById('search-karyawan') ? document.getElementById('search-karyawan').value.trim() : '';
 
-  showToast("Sedang menyiapkan seluruh data karyawan untuk diunduh...", 'info');
+  showReportLoadingModal("Ekspor Data Karyawan (Excel)", "Mengambil seluruh data karyawan sesuai filter...");
 
   callBackend('apiGetUsers', [dept, cbg, status, 1, 9999, q], function(res) {
     var rawList = (res && res.data) ? res.data : [];
@@ -18222,9 +18868,11 @@ function exportKaryawanExcel() {
     }
 
     if (!rawList || rawList.length === 0) {
+      showReportErrorModal("Tidak ada data karyawan yang cocok untuk diekspor.");
       showToast("Tidak ada data karyawan yang cocok untuk diekspor.", 'warning');
       return;
     }
+    updateReportLoadingStatus("Menyusun " + rawList.length + " data karyawan ke Excel...");
 
     try {
       var exportData = [
@@ -18280,13 +18928,16 @@ function exportKaryawanExcel() {
       var wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Master_Karyawan");
       var todayStr = new Date().toISOString().substring(0, 10);
-      XLSX.writeFile(wb, "Data_Seluruh_Karyawan_GATA_EMPLOYEE_" + todayStr + ".xlsx");
+      deliverWorkbookWithPrompt(wb, "Data_Seluruh_Karyawan_GATA_EMPLOYEE_" + todayStr + ".xlsx", "Master Data Karyawan (Excel)", rawList.length + " karyawan");
       showToast("Berhasil mengunduh seluruh data pegawai (" + rawList.length + " karyawan) ke Excel!", 'success');
     } catch (err) {
+      showReportErrorModal("Gagal ekspor data karyawan: " + err.message);
       showToast("Gagal ekspor data karyawan: " + err.message, 'error');
     }
   }, function(err) {
-    showToast("Gagal memuat data seluruh karyawan: " + (err && err.message ? err.message : err), 'error');
+    var emsg = "Gagal memuat data seluruh karyawan: " + (err && err.message ? err.message : err);
+    showReportErrorModal(emsg);
+    showToast(emsg, 'error');
   });
 }
 
@@ -18873,13 +19524,7 @@ function downloadEmployeeIdCardPdf() {
       jsPDF:        { unit: 'mm', format: [65, 105], orientation: 'portrait' }
     };
 
-    html2pdf().set(opt).from(cloneWrapper).save().then(function() {
-      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
-      showToast("Berkas PDF ID Card (" + fileName + ") berhasil diunduh!", "success");
-      playSuccessChime();
-    }).catch(function(err) {
-      console.warn("html2pdf id card error, fallback to print:", err);
-      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
+    renderHtml2PdfWithModal(cloneWrapper, opt, "ID Card Karyawan (PDF)", "Berkas PDF ID Card (" + fileName + ") siap dibuka / diunduh!", function() {
       printEmployeeIdCard();
     });
   } else {
@@ -19229,13 +19874,7 @@ function downloadEmployeeIdCardPdf() {
       jsPDF:        { unit: 'mm', format: [65, 105], orientation: 'portrait' }
     };
 
-    html2pdf().set(opt).from(cloneWrapper).save().then(function() {
-      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
-      showToast("Berkas PDF ID Card (" + fileName + ") berhasil diunduh!", "success");
-      playSuccessChime();
-    }).catch(function(err) {
-      console.warn("html2pdf id card error, fallback to print:", err);
-      if (cloneWrapper.parentNode) cloneWrapper.parentNode.removeChild(cloneWrapper);
+    renderHtml2PdfWithModal(cloneWrapper, opt, "ID Card Karyawan (PDF)", "Berkas PDF ID Card (" + fileName + ") siap dibuka / diunduh!", function() {
       printEmployeeIdCard();
     });
   } else {
@@ -19597,8 +20236,8 @@ function downloadSalaryExcelTemplate() {
 
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Template_Gaji");
-    XLSX.writeFile(wb, "Contoh_Template_Import_Gaji.xlsx");
-    showToast("Berkas template contoh Excel 'Contoh_Template_Import_Gaji.xlsx' berhasil diunduh!", "success");
+    deliverWorkbookWithPrompt(wb, "Contoh_Template_Import_Gaji.xlsx", "Template Import Slip Gaji (Excel)");
+    showToast("Berkas template contoh Excel 'Contoh_Template_Import_Gaji.xlsx' siap dibuka / diunduh!", "success");
     playSuccessChime();
   } catch (err) {
     console.error("Gagal membuat template Excel:", err);
