@@ -9328,7 +9328,7 @@ body.sidebar-drawer-open .admin-sidebar-layout {
       </div>
       <div class="modal-body" style="padding: 16px; text-align: center;">
         <div id="view-photo-img-box" style="background: #0f172a; border-radius: 12px; overflow: hidden; max-height: 440px; min-height: 200px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; border: 1px solid #334155;">
-          <img id="view-photo-modal-img" src="" alt="Foto Presensi" style="max-width: 100%; max-height: 440px; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto;">
+          <img id="view-photo-modal-img" src="" alt="Foto Presensi" style="width: 100%; max-width: 100%; max-height: 440px; height: auto; object-fit: contain; display: block; margin: 0 auto;">
           <div id="view-photo-modal-placeholder" style="display: none; padding: 32px 16px; text-align: center; color: #94a3b8;">
             <div style="font-size: 2.8rem; margin-bottom: 8px;">📸</div>
             <h5 style="margin: 0 0 6px; color: #f1f5f9; font-size: 1rem;">Foto Presensi Tidak Tersedia</h5>
@@ -10045,7 +10045,6 @@ document.addEventListener('DOMContentLoaded', function() {
   initSearchableEmpSelects();
   initDepartmentDropdowns();
   initSavedLoginCredentials();
-  initAllAddressPickers();
   loadInitialConfig();
   watchUserLocation();
 
@@ -11125,6 +11124,7 @@ function switchAuthTab(tab) {
   } else if (tab === 'register') {
     if (btnReg) btnReg.classList.add('active');
     if (formReg) { formReg.classList.add('active'); triggerSmoothEnterAnimation(formReg, 'is-tab-entering'); }
+    initAddressPicker('reg');
   } else if (tab === 'forgot') {
     if (btnForgot) btnForgot.classList.add('active');
     if (formForgot) { formForgot.classList.add('active'); triggerSmoothEnterAnimation(formForgot, 'is-tab-entering'); }
@@ -11531,7 +11531,9 @@ function syncAddressPreviewAndHidden(prefix) {
   if (prevEl) prevEl.textContent = vals.alamat || '-';
 }
 
-function initAddressPicker(prefix) {
+var __addrPickerInited = {};
+
+function initAddressPicker(prefix, skipInitialFetch) {
   var selProv = document.getElementById(prefix + '-provinsi');
   var selKab = document.getElementById(prefix + '-kabupaten');
   var selKec = document.getElementById(prefix + '-kecamatan');
@@ -11541,17 +11543,31 @@ function initAddressPicker(prefix) {
   var statusKodePos = document.getElementById(prefix + '-kodepos-status');
   if (!selProv) return;
 
+  if (__addrPickerInited[prefix]) {
+    if (!skipInitialFetch && selProv.options.length <= 1) {
+      fetchWilayahIndonesiaClient('provinces.json', function(list) {
+        if (list.length > 0) {
+          fillSelectWithWilayah(selProv, list, '-- Pilih Provinsi --');
+        }
+      });
+    }
+    return;
+  }
+
+  __addrPickerInited[prefix] = true;
   __addrInputModes[prefix] = 'select';
   __addrLoadSeq[prefix] = 0;
 
-  fetchWilayahIndonesiaClient('provinces.json', function(list) {
-    if (list.length > 0) {
-      fillSelectWithWilayah(selProv, list, '-- Pilih Provinsi --');
-    } else {
-      resetSelectLevel(selProv, '-- Data wilayah gagal dimuat --');
-      toggleAddressInputMode(prefix, 'manual', true);
-    }
-  });
+  if (!skipInitialFetch) {
+    fetchWilayahIndonesiaClient('provinces.json', function(list) {
+      if (list.length > 0) {
+        fillSelectWithWilayah(selProv, list, '-- Pilih Provinsi --');
+      } else {
+        resetSelectLevel(selProv, '-- Data wilayah gagal dimuat --');
+        toggleAddressInputMode(prefix, 'manual', true);
+      }
+    });
+  }
 
   selProv.addEventListener('change', function() {
     var code = selProv.value;
@@ -11653,6 +11669,7 @@ function initAllAddressPickers() {
 }
 
 function populateAddressPickerValues(prefix, srcObj) {
+  initAddressPicker(prefix, true);
   var obj = srcObj || {};
   var rawAlamat = cleanDisplayText(obj.alamat || '');
   var detail = cleanDisplayText(obj.alamatDetail || '');
@@ -12061,7 +12078,6 @@ function renderAppViews() {
     document.body.classList.add('has-bottom-nav');
     renderMobileBottomNav('Admin', 'tab-rekap');
     loadAdminDashboardData();
-    loadMasterKaryawan(1);
   } else {
     // STAFF VIEW (DENGAN SPESIALISASI PER SUB-DEPARTEMEN)
     if (btnAdminSyncDb) btnAdminSyncDb.style.display = 'none';
@@ -13983,6 +13999,9 @@ function drawImageSmartCrop(ctx, mediaEl, targetWidth, targetHeight, isMirrored)
 
 function applyAutoFaceBeautifyAndClarity(ctx, width, height) {
   try {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+
     var sX = Math.floor(width * 0.25);
     var sY = Math.floor(height * 0.2);
     var sW = Math.max(20, Math.floor(width * 0.5));
@@ -14001,30 +14020,45 @@ function applyAutoFaceBeautifyAndClarity(ctx, width, height) {
     else if (avgLuma < 120) brightGain = 1.14;
     else if (avgLuma < 155) brightGain = 1.08;
 
-    var off = document.createElement('canvas');
-    off.width = width;
-    off.height = height;
-    var octx = off.getContext('2d');
-    octx.drawImage(ctx.canvas, 0, 0);
-
-    // Lapisan dasar dengan auto-brightness, kontras, dan warna wajah segar
-    ctx.save();
     if (typeof ctx.filter !== 'undefined') {
+      var off = document.createElement('canvas');
+      off.width = width;
+      off.height = height;
+      var octx = off.getContext('2d');
+      octx.drawImage(ctx.canvas, 0, 0, width, height);
+
+      // Lapisan dasar dengan auto-brightness, kontras, dan warna wajah segar
+      ctx.save();
       ctx.filter = 'brightness(' + brightGain + ') contrast(1.06) saturate(1.07)';
-    }
-    ctx.drawImage(off, 0, 0);
-    ctx.restore();
+      ctx.drawImage(off, 0, 0, width, height);
+      ctx.restore();
 
-    // Lapisan soft skin-smoothing halus agar wajah bersih alami tanpa mengubah identitas asli
-    ctx.save();
-    if (typeof ctx.filter !== 'undefined') {
+      // Lapisan soft skin-smoothing halus agar wajah bersih alami tanpa mengubah identitas asli
+      ctx.save();
       ctx.filter = 'blur(1.4px) brightness(' + (brightGain + 0.04).toFixed(2) + ')';
+      ctx.globalAlpha = 0.16;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(off, 0, 0, width, height);
+      ctx.restore();
+    } else {
+      // Fallback untuk browser mobile tanpa dukungan ctx.filter (mis. WebView/Safari lawas)
+      var fullData = ctx.getImageData(0, 0, width, height);
+      var fpx = fullData.data;
+      var contrast = 1.06;
+      for (var p = 0; p < fpx.length; p += 4) {
+        var r = ((fpx[p] - 128) * contrast + 128) * brightGain;
+        var g = ((fpx[p + 1] - 128) * contrast + 128) * brightGain;
+        var b = ((fpx[p + 2] - 128) * contrast + 128) * brightGain;
+        fpx[p] = r > 255 ? 255 : (r < 0 ? 0 : r);
+        fpx[p + 1] = g > 255 ? 255 : (g < 0 ? 0 : g);
+        fpx[p + 2] = b > 255 ? 255 : (b < 0 ? 0 : b);
+      }
+      ctx.putImageData(fullData, 0, 0);
     }
-    ctx.globalAlpha = 0.16;
-    ctx.globalCompositeOperation = 'screen';
-    ctx.drawImage(off, 0, 0);
     ctx.restore();
-  } catch (eEnhance) {}
+  } catch (eEnhance) {
+    try { ctx.restore(); } catch (eR) {}
+  }
 }
 
 function takeSnapshot() {
@@ -14521,52 +14555,68 @@ function submitAttendanceRecord(photoBase64) {
   });
 }
 
+function renderStaffHistoryTableRows(res) {
+  if (!res || !res.success) return;
+  var tbody = document.getElementById('tbody-staff-history');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  if (!res.data || res.data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 20px;">Belum ada riwayat absensi.</td></tr>';
+    return;
+  }
+
+  for (var i = 0; i < res.data.length; i++) {
+    var row = res.data[i];
+    var tr = document.createElement('tr');
+    if (row.isOvertimeExceeded) tr.className = 'row-overtime-exceeded';
+
+    var staffSafeNama = cleanDisplayText(appState.currentUser.nama).replace(/'/g, "\\'");
+    var staffCleanNip = cleanDisplayNip(appState.currentUser.nip);
+    var staffSafeFoto = (row.fotoUrl || '').replace(/'/g, "\\'");
+    var fotoHtml = '<button type="button" class="thumb-photo-btn" onclick="openModalViewAttendancePhoto(\'' + staffSafeFoto + '\', \'' + staffSafeNama + '\', \'' + staffCleanNip + '\', \'' + row.timestampMasuk.substring(0, 10) + '\', \'' + row.shift + '\', \'' + (row.gps || '-') + '\')">📸 Foto</button>';
+    var isLiburRow = (row.status && (row.status.indexOf('Libur') !== -1 || row.tipe === 'Libur' || row.shift === 'Libur'));
+    var statusBadge = isLiburRow
+      ? '<span class="status-pill status-libur" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-weight:700;">🏖️ Libur</span>'
+      : '<span class="status-pill status-' + (row.tipe === 'Masuk' ? 'masuk' : 'pulang') + '">' + row.status + '</span>';
+    statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
+    var cleanRowCabangStaff = cleanDisplayText(row.cabang || '');
+    var cleanRowKetStaff = cleanDisplayText(row.keterangan || '');
+    var ketStaffHtml = (cleanRowKetStaff && cleanRowKetStaff !== '-')
+      ? '<div style="margin-top:4px; font-size:0.74rem; color:#475569; line-height:1.35;">' + cleanRowKetStaff + '</div>'
+      : '';
+    var cabangStaffHtml = (cleanRowCabangStaff && cleanRowCabangStaff !== '-')
+      ? '<div style="font-size:0.72rem; color:#0f766e; font-weight:600; margin-top:2px;">🏢 ' + cleanRowCabangStaff + '</div>'
+      : '';
+
+    tr.innerHTML = 
+      '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small>' + cabangStaffHtml + '</td>' +
+      '<td>' + row.timestampMasuk.substring(11) + '</td>' +
+      '<td>' + (row.timestampKeluar !== '-' ? row.timestampKeluar.substring(11) : '-') + '</td>' +
+      '<td>' + row.lamaJam + '</td>' +
+      '<td>' + (row.isOvertimeExceeded ? '<span class="badge-overtime-alert">' + row.jamLembur + '</span>' : row.jamLembur) + '</td>' +
+      '<td>' + statusBadge + ketStaffHtml + '</td>' +
+      '<td>' + fotoHtml + '</td>';
+
+    tbody.appendChild(tr);
+  }
+}
+
 function loadStaffHistoryTable() {
+  if (!appState.currentUser || !appState.currentUser.nip) return;
+  var staffSnapKey = 'gata_staff_hist_snap_v1_' + cleanDisplayNip(appState.currentUser.nip);
+  try {
+    var snapStr = localStorage.getItem(staffSnapKey);
+    if (snapStr) {
+      var snapParsed = JSON.parse(snapStr);
+      if (snapParsed && snapParsed.success) renderStaffHistoryTableRows(snapParsed);
+    }
+  } catch (eSnapR) {}
+
   callBackend('apiGetAttendanceHistory', [appState.currentUser.nip, appState.currentUser.role, 'ALL', 'ALL', '', '', 1, 10, 'ALL', 'ALL', 'DATE_DESC'], function(res) {
     if (res && res.success) {
-      var tbody = document.getElementById('tbody-staff-history');
-      if (!tbody) return;
-      tbody.innerHTML = '';
-
-      if (res.data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 20px;">Belum ada riwayat absensi.</td></tr>';
-        return;
-      }
-
-      for (var i = 0; i < res.data.length; i++) {
-        var row = res.data[i];
-        var tr = document.createElement('tr');
-        if (row.isOvertimeExceeded) tr.className = 'row-overtime-exceeded';
-
-        var staffSafeNama = cleanDisplayText(appState.currentUser.nama).replace(/'/g, "\\'");
-        var staffCleanNip = cleanDisplayNip(appState.currentUser.nip);
-        var staffSafeFoto = (row.fotoUrl || '').replace(/'/g, "\\'");
-        var fotoHtml = '<button type="button" class="thumb-photo-btn" onclick="openModalViewAttendancePhoto(\'' + staffSafeFoto + '\', \'' + staffSafeNama + '\', \'' + staffCleanNip + '\', \'' + row.timestampMasuk.substring(0, 10) + '\', \'' + row.shift + '\', \'' + (row.gps || '-') + '\')">📸 Foto</button>';
-        var isLiburRow = (row.status && (row.status.indexOf('Libur') !== -1 || row.tipe === 'Libur' || row.shift === 'Libur'));
-        var statusBadge = isLiburRow
-          ? '<span class="status-pill status-libur" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-weight:700;">🏖️ Libur</span>'
-          : '<span class="status-pill status-' + (row.tipe === 'Masuk' ? 'masuk' : 'pulang') + '">' + row.status + '</span>';
-        statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
-        var cleanRowCabangStaff = cleanDisplayText(row.cabang || '');
-        var cleanRowKetStaff = cleanDisplayText(row.keterangan || '');
-        var ketStaffHtml = (cleanRowKetStaff && cleanRowKetStaff !== '-')
-          ? '<div style="margin-top:4px; font-size:0.74rem; color:#475569; line-height:1.35;">' + cleanRowKetStaff + '</div>'
-          : '';
-        var cabangStaffHtml = (cleanRowCabangStaff && cleanRowCabangStaff !== '-')
-          ? '<div style="font-size:0.72rem; color:#0f766e; font-weight:600; margin-top:2px;">🏢 ' + cleanRowCabangStaff + '</div>'
-          : '';
-
-        tr.innerHTML = 
-          '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small>' + cabangStaffHtml + '</td>' +
-          '<td>' + row.timestampMasuk.substring(11) + '</td>' +
-          '<td>' + (row.timestampKeluar !== '-' ? row.timestampKeluar.substring(11) : '-') + '</td>' +
-          '<td>' + row.lamaJam + '</td>' +
-          '<td>' + (row.isOvertimeExceeded ? '<span class="badge-overtime-alert">' + row.jamLembur + '</span>' : row.jamLembur) + '</td>' +
-          '<td>' + statusBadge + ketStaffHtml + '</td>' +
-          '<td>' + fotoHtml + '</td>';
-
-        tbody.appendChild(tr);
-      }
+      try { localStorage.setItem(staffSnapKey, JSON.stringify(res)); } catch (eSnapW) {}
+      renderStaffHistoryTableRows(res);
     }
   });
 }
@@ -14811,9 +14861,51 @@ function loadDriverVisits() {
 // ============================================================================
 // ADMIN UTAMA CONTROLLER (MONITORING KUNJUNGAN & USER MANAGEMENT)
 // ============================================================================
+function invalidateAdminTabCache(tabIds) {
+  if (!appState.tabLoadedTime) appState.tabLoadedTime = {};
+  if (!tabIds) {
+    appState.tabLoadedTime = {};
+    try { localStorage.removeItem('gata_admin_dash_snap_v1'); } catch (eD) {}
+    return;
+  }
+  var list = Array.isArray(tabIds) ? tabIds : [tabIds];
+  for (var i = 0; i < list.length; i++) {
+    delete appState.tabLoadedTime[list[i]];
+    if (list[i] === 'tab-rekap') {
+      try { localStorage.removeItem('gata_admin_dash_snap_v1'); } catch (eD2) {}
+    }
+  }
+}
+
 function loadAdminDashboardData() {
-  loadAdminSummary();
-  loadAdminAttendance(1);
+  var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
+  var snapKey = 'gata_admin_dash_snap_v1';
+  try {
+    var snapRaw = localStorage.getItem(snapKey);
+    if (snapRaw) {
+      var snapObj = JSON.parse(snapRaw);
+      if (snapObj && snapObj.summary) applyAdminSummaryResponse(snapObj.summary);
+      if (snapObj && snapObj.attendance) renderAdminAttendanceResult(snapObj.attendance, 1);
+    }
+  } catch (eBootSnapR) {}
+
+  callBackend('apiGetAdminDashboardBootstrap', [sortBy], function(res) {
+    if (res && res.success) {
+      if (res.summary && res.summary.success) applyAdminSummaryResponse(res.summary);
+      if (res.attendance && res.attendance.success) renderAdminAttendanceResult(res.attendance, 1);
+      if (!appState.tabLoadedTime) appState.tabLoadedTime = {};
+      appState.tabLoadedTime['tab-rekap'] = Date.now();
+      try {
+        localStorage.setItem(snapKey, JSON.stringify({
+          summary: res.summary,
+          attendance: res.attendance
+        }));
+      } catch (eBootSnapW) {}
+    } else {
+      loadAdminSummary();
+      loadAdminAttendance(1);
+    }
+  });
 }
 
 function switchAdminTab(targetTabId, clickedTabEl) {
@@ -14839,37 +14931,56 @@ function switchAdminTab(targetTabId, clickedTabEl) {
   closeAdminMobileSidebar();
   updateMobileBottomNavActive(targetTabId);
 
-  // In-memory tab caching for instant responsiveness (0ms page navigation)
+  // In-memory tab caching (60 detik) di semua tab Admin agar perpindahan menu instan
   if (!appState.tabLoadedTime) appState.tabLoadedTime = {};
   var now = Date.now();
   var isStale = !appState.tabLoadedTime[targetTabId] || (now - appState.tabLoadedTime[targetTabId] > 60000);
 
   if (targetTabId === 'tab-rekap') {
-    if (isStale) loadAdminAttendance(1);
-    appState.tabLoadedTime[targetTabId] = now;
+    if (isStale) {
+      loadAdminAttendance(1);
+      appState.tabLoadedTime[targetTabId] = now;
+    }
     initLaporanPerKaryawan();
     setTimeout(function() { if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar(); }, 60);
   }
   if (targetTabId === 'tab-data-karyawan') {
-    if (isStale) loadMasterKaryawan(1);
-    appState.tabLoadedTime[targetTabId] = now;
+    if (isStale) {
+      loadMasterKaryawan(1);
+      appState.tabLoadedTime[targetTabId] = now;
+    }
   }
-  if (targetTabId === 'tab-driver-monitoring') loadAdminDriverMonitoring();
-  if (targetTabId === 'tab-slip-gaji-admin') loadAdminSlipGajiTab();
-  if (targetTabId === 'tab-paklaring') loadAdminPaklaringTab();
-  if (targetTabId === 'tab-approval-staff') loadApprovalUsers();
-  if (targetTabId === 'tab-approval-izin') loadApprovalIzin();
+  if (targetTabId === 'tab-driver-monitoring') {
+    if (isStale) { loadAdminDriverMonitoring(); appState.tabLoadedTime[targetTabId] = now; }
+  }
+  if (targetTabId === 'tab-slip-gaji-admin') {
+    if (isStale) { loadAdminSlipGajiTab(); appState.tabLoadedTime[targetTabId] = now; }
+  }
+  if (targetTabId === 'tab-paklaring') {
+    if (isStale) { loadAdminPaklaringTab(); appState.tabLoadedTime[targetTabId] = now; }
+  }
+  if (targetTabId === 'tab-approval-staff') {
+    if (isStale) { loadApprovalUsers(); appState.tabLoadedTime[targetTabId] = now; }
+  }
+  if (targetTabId === 'tab-approval-izin') {
+    if (isStale) { loadApprovalIzin(); appState.tabLoadedTime[targetTabId] = now; }
+  }
   if (targetTabId === 'tab-hak-akses') {
-    if (isStale) loadAdminHakAkses();
-    appState.tabLoadedTime[targetTabId] = now;
+    if (isStale) { loadAdminHakAkses(); appState.tabLoadedTime[targetTabId] = now; }
   }
-  if (targetTabId === 'tab-broadcast') loadAnnouncementsAdmin();
+  if (targetTabId === 'tab-broadcast') {
+    if (isStale) { loadAnnouncementsAdmin(); appState.tabLoadedTime[targetTabId] = now; }
+  }
   if (targetTabId === 'tab-cabang') {
-    loadBranchesAdmin();
+    if (isStale) { loadBranchesAdmin(); appState.tabLoadedTime[targetTabId] = now; }
     setTimeout(function() { initBranchMapPicker(); }, 200);
   }
-  if (targetTabId === 'tab-audit-log') loadAuditLogs();
-  if (targetTabId === 'tab-pengaturan') loadCompanySettingsView();
+  if (targetTabId === 'tab-audit-log') {
+    if (isStale) { loadAuditLogs(); appState.tabLoadedTime[targetTabId] = now; }
+  }
+  if (targetTabId === 'tab-pengaturan') {
+    if (isStale) { loadCompanySettingsView(); appState.tabLoadedTime[targetTabId] = now; }
+  }
   setTimeout(function() { if (typeof syncAllTopScrollbars === 'function') syncAllTopScrollbars(); }, 60);
 }
 
@@ -15161,26 +15272,32 @@ function loadAdminDriverMonitoring() {
   });
 }
 
+function applyAdminSummaryResponse(res) {
+  if (!res || !res.success) return;
+  var elHadir = document.getElementById('admin-metric-hadir');
+  var elJam = document.getElementById('admin-metric-jam');
+  var elLembur = document.getElementById('admin-metric-lembur');
+  if (elHadir) elHadir.innerText = res.totalHadir;
+  if (elJam) elJam.innerText = res.totalJamKerja + ' Jam';
+  if (elLembur) elLembur.innerText = res.totalLembur + ' Jam';
+  var pendingEl = document.getElementById('admin-metric-pending');
+  var totalPending = (res.pendingApproval !== undefined && res.pendingApproval !== null)
+    ? Number(res.pendingApproval)
+    : Number(res.pendingCount || 0);
+  if (isNaN(totalPending)) totalPending = 0;
+  var usersPending = Number(res.pendingUsers !== undefined ? res.pendingUsers : totalPending) || 0;
+  var izinPending = Number(res.pendingIzin !== undefined ? res.pendingIzin : 0) || 0;
+  appState.pendingSummary = { total: totalPending, users: usersPending, izin: izinPending };
+  if (pendingEl) pendingEl.innerText = totalPending;
+  var pendingSubEl = document.getElementById('admin-metric-pending-sub');
+  if (pendingSubEl && res.pendingUsers !== undefined && res.pendingIzin !== undefined) {
+    pendingSubEl.innerHTML = usersPending + ' Akun &bull; ' + izinPending + ' Izin &bull; <span class="metric-click-hint">Buka Approval &rarr;</span>';
+  }
+}
+
 function loadAdminSummary() {
   callBackend('apiGetAnalyticsSummary', ['', '', 'ALL'], function(res) {
-    if (res && res.success) {
-      document.getElementById('admin-metric-hadir').innerText = res.totalHadir;
-      document.getElementById('admin-metric-jam').innerText = res.totalJamKerja + ' Jam';
-      document.getElementById('admin-metric-lembur').innerText = res.totalLembur + ' Jam';
-      var pendingEl = document.getElementById('admin-metric-pending');
-      var totalPending = (res.pendingApproval !== undefined && res.pendingApproval !== null)
-        ? Number(res.pendingApproval)
-        : Number(res.pendingCount || 0);
-      if (isNaN(totalPending)) totalPending = 0;
-      var usersPending = Number(res.pendingUsers !== undefined ? res.pendingUsers : totalPending) || 0;
-      var izinPending = Number(res.pendingIzin !== undefined ? res.pendingIzin : 0) || 0;
-      appState.pendingSummary = { total: totalPending, users: usersPending, izin: izinPending };
-      if (pendingEl) pendingEl.innerText = totalPending;
-      var pendingSubEl = document.getElementById('admin-metric-pending-sub');
-      if (pendingSubEl && res.pendingUsers !== undefined && res.pendingIzin !== undefined) {
-        pendingSubEl.innerHTML = usersPending + ' Akun &bull; ' + izinPending + ' Izin &bull; <span class="metric-click-hint">Buka Approval &rarr;</span>';
-      }
-    }
+    applyAdminSummaryResponse(res);
   });
 }
 
@@ -15208,6 +15325,99 @@ function handleAdminDeptFilterChange() {
   loadAdminAttendance(1);
 }
 
+function renderAdminAttendanceResult(res, page, onLoadedCallback) {
+  if (res && res.success) {
+    appState.currentAttendanceList = res.data || [];
+    appState.adminCurrentPage = res.page || page || 1;
+    appState.adminTotalPages = res.totalPages || 1;
+    appState.adminTotalAttendanceRows = (res.total !== undefined) ? res.total : appState.currentAttendanceList.length;
+    appState.adminAttendancePageSize = 15;
+    var tbody = document.getElementById('tbody-admin-attendance');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    var infoEl = document.getElementById('pagination-info-text');
+    if (infoEl) infoEl.innerText = 'Menampilkan ' + appState.currentAttendanceList.length + ' dari ' + res.total + ' data';
+
+    if (appState.currentAttendanceList.length === 0) {
+      tbody.innerHTML = '<tr class="empty-table-row"><td colspan="11" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada catatan presensi yang cocok.</td></tr>';
+      renderPaginationControls(1, 0);
+      if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
+      if (typeof onLoadedCallback === 'function') onLoadedCallback([]);
+      return;
+    }
+
+    for (var i = 0; i < appState.currentAttendanceList.length; i++) {
+      var row = appState.currentAttendanceList[i];
+      var tr = document.createElement('tr');
+      if (row.isOvertimeExceeded) tr.className = 'row-overtime-exceeded';
+
+      var cleanRowNip = cleanDisplayNip(row.nip);
+      var cleanRowNama = cleanDisplayText(row.nama);
+      var safeRowNama = cleanRowNama.replace(/'/g, "\\'");
+      var safeRowId = (row.id || '').replace(/'/g, "\\'");
+
+      var isLiburRow = (row.status && (row.status.indexOf('Libur') !== -1 || row.tipe === 'Libur' || row.shift === 'Libur'));
+      var statusBadge = '';
+      if (isLiburRow) {
+        statusBadge = '<span class="status-pill status-libur" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-weight:700;">🏖️ Libur</span>';
+      } else if (row.status && row.status.indexOf('Luar Radius') !== -1) {
+        statusBadge = '<span class="status-luar-radius-badge" onclick="viewAdminLocationFromTable(' + i + ')" title="Klik untuk lihat peta lokasi & verifikasi radius">📍 ' + row.status + '</span>';
+      } else {
+        statusBadge = '<span class="status-pill status-' + (row.tipe === 'Masuk' ? 'masuk' : 'pulang') + '">' + row.status + '</span>';
+      }
+      if (row.isOvertimeExceeded) statusBadge += ' <span class="badge-overtime-alert">Lembur &gt;8 Jam</span>';
+      statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
+      var cleanRowKetAdmin = cleanDisplayText(row.keterangan || '');
+      var ketAdminHtml = (cleanRowKetAdmin && cleanRowKetAdmin !== '-')
+        ? '<div style="margin-top:4px; font-size:0.74rem; color:#475569; line-height:1.35;">' + cleanRowKetAdmin + '</div>'
+        : '';
+
+      var actionAdmin = '-';
+      if (isLiburRow) {
+        actionAdmin = '<span style="color:#0369a1; font-size:0.75rem; font-weight:700;">🏖️ Hari Libur</span>';
+      } else if (row.tipe === 'Pulang' || row.status.indexOf('Selesai') !== -1 || row.timestampKeluar !== '-') {
+        actionAdmin = '<button class="btn-unlock-sm" onclick="adminUnlockAttendance(\'' + cleanRowNip + '\', \'' + safeRowNama + '\')">🔓 Buka Kunci</button>';
+      } else {
+        actionAdmin = '<span style="color: #00bfa5; font-size: 0.75rem; font-weight: 700;">Aktif Bertugas</span>';
+      }
+
+      var actionButtons = [actionAdmin];
+      var hasRowPhoto = row.fotoUrl && String(row.fotoUrl).trim() !== '' && row.fotoUrl !== '-';
+      var normThumb = normalizeDrivePhotoUrl(row.fotoUrl);
+      if (hasRowPhoto) {
+        actionButtons.push('<button type="button" class="thumb-photo-btn with-preview" onclick="viewAdminPhotoFromTable(' + i + ', \'' + safeRowId + '\')" title="Lihat Foto Selfie Presensi"><img src="' + normThumb + '" class="table-mini-thumb" onerror="this.style.display=\'none\'">📸 Foto</button>');
+      } else {
+        actionButtons.push('<button type="button" class="thumb-photo-btn" onclick="viewAdminPhotoFromTable(' + i + ', \'' + safeRowId + '\')" title="Lihat Foto Selfie Presensi">📸 Foto</button>');
+      }
+      actionButtons.push('<button type="button" class="btn-location-sm" onclick="viewAdminLocationFromTable(' + i + ', \'' + safeRowId + '\')" title="Lihat peta GPS dan radius presensi">📍 Lokasi</button>');
+      actionButtons.push('<button type="button" class="btn-location-sm" style="background:#fee2e2; color:#b91c1c; border-color:#fca5a5; font-weight:700;" onclick="adminDeleteSingleAttendanceRow(\'' + safeRowId + '\', \'' + safeRowNama + '\', \'' + (row.timestampMasuk ? row.timestampMasuk.substring(0, 10) : '') + '\')" title="Hapus catatan presensi ini">🗑️ Hapus</button>');
+
+      var actionHtml = '<div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">' + actionButtons.join('') + '</div>';
+
+      tr.innerHTML = 
+        '<td><strong>' + cleanRowNama + '</strong><br><small style="color: #64748b;">' + cleanRowNip + '</small></td>' +
+        '<td><code>' + row.id + '</code></td>' +
+        '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small></td>' +
+        '<td><span class="badge-dept">' + (row.departemen || 'Toko') + '</span><br><small style="color: #475569; font-weight:600;">' + (row.subDepartemen || 'Staff') + '</small></td>' +
+        '<td>' + row.cabang + '</td>' +
+        '<td>' + row.timestampMasuk.substring(11) + '</td>' +
+        '<td>' + (row.timestampKeluar !== '-' ? row.timestampKeluar.substring(11) : '-') + '</td>' +
+        '<td><span class="badge-duration-pill">⏱️ ' + row.lamaJam + '</span></td>' +
+        '<td>' + row.jamLembur + '</td>' +
+        '<td>' + statusBadge + ketAdminHtml + '</td>' +
+        '<td>' + actionHtml + '</td>';
+
+      tbody.appendChild(tr);
+    }
+
+    renderPaginationControls(res.page, res.totalPages);
+    if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
+    if (typeof onLoadedCallback === 'function') onLoadedCallback(appState.currentAttendanceList);
+  } else {
+    if (typeof onLoadedCallback === 'function') onLoadedCallback(null);
+  }
+}
+
 function loadAdminAttendance(page, onLoadedCallback) {
   var cbg = document.getElementById('filter-cabang') ? document.getElementById('filter-cabang').value : 'ALL';
   var shift = document.getElementById('filter-shift') ? document.getElementById('filter-shift').value : 'ALL';
@@ -15218,103 +15428,7 @@ function loadAdminAttendance(page, onLoadedCallback) {
   var sortBy = document.getElementById('filter-sort-by') ? document.getElementById('filter-sort-by').value : 'DATE_DESC';
 
   callBackend('apiGetAttendanceHistory', ['', 'Super Admin', cbg, shift, start, end, page, 15, dept, subdept, sortBy], function(res) {
-    if (res && res.success) {
-      appState.currentAttendanceList = res.data;
-      appState.adminCurrentPage = res.page || page || 1;
-      appState.adminTotalPages = res.totalPages || 1;
-      appState.adminTotalAttendanceRows = (res.total !== undefined) ? res.total : res.data.length;
-      appState.adminAttendancePageSize = 15;
-      var tbody = document.getElementById('tbody-admin-attendance');
-      tbody.innerHTML = '';
-      document.getElementById('pagination-info-text').innerText = 'Menampilkan ' + res.data.length + ' dari ' + res.total + ' data';
-
-      if (res.data.length === 0) {
-        tbody.innerHTML = '<tr class="empty-table-row"><td colspan="11" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada catatan presensi yang cocok.</td></tr>';
-        renderPaginationControls(1, 0);
-        if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
-        if (typeof onLoadedCallback === 'function') onLoadedCallback([]);
-        return;
-      }
-
-      for (var i = 0; i < res.data.length; i++) {
-        var row = res.data[i];
-        var tr = document.createElement('tr');
-        if (row.isOvertimeExceeded) tr.className = 'row-overtime-exceeded';
-
-        var cleanRowNip = cleanDisplayNip(row.nip);
-        var cleanRowNama = cleanDisplayText(row.nama);
-        var safeRowNama = cleanRowNama.replace(/'/g, "\\'");
-        var safeRowId = (row.id || '').replace(/'/g, "\\'");
-        var safeRowShift = (row.shift || '').replace(/'/g, "\\'");
-        var safeRowMasuk = (row.timestampMasuk || '').replace(/'/g, "\\'");
-        var safeRowStatus = (row.status || '').replace(/'/g, "\\'");
-        var safeRowGps = (row.gps || '').replace(/'/g, "\\'");
-        var safeRowKet = (row.keterangan || '').replace(/'/g, "\\'");
-        var safeRowCabang = (row.cabang || '').replace(/'/g, "\\'");
-
-        var locParams = "'" + safeRowId + "', '" + cleanRowNip + "', '" + safeRowNama + "', '" + safeRowShift + "', '" + safeRowMasuk + "', '" + safeRowStatus + "', '" + safeRowGps + "', '" + safeRowKet + "', '" + safeRowCabang + "'";
-
-        var isLiburRow = (row.status && (row.status.indexOf('Libur') !== -1 || row.tipe === 'Libur' || row.shift === 'Libur'));
-        var statusBadge = '';
-        if (isLiburRow) {
-          statusBadge = '<span class="status-pill status-libur" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-weight:700;">🏖️ Libur</span>';
-        } else if (row.status && row.status.indexOf('Luar Radius') !== -1) {
-          statusBadge = '<span class="status-luar-radius-badge" onclick="viewAdminLocationFromTable(' + i + ')" title="Klik untuk lihat peta lokasi & verifikasi radius">📍 ' + row.status + '</span>';
-        } else {
-          statusBadge = '<span class="status-pill status-' + (row.tipe === 'Masuk' ? 'masuk' : 'pulang') + '">' + row.status + '</span>';
-        }
-        if (row.isOvertimeExceeded) statusBadge += ' <span class="badge-overtime-alert">Lembur &gt;8 Jam</span>';
-        statusBadge += renderGpsAnomalyBadgeHtml(row.status, row.keterangan);
-        var cleanRowKetAdmin = cleanDisplayText(row.keterangan || '');
-        var ketAdminHtml = (cleanRowKetAdmin && cleanRowKetAdmin !== '-')
-          ? '<div style="margin-top:4px; font-size:0.74rem; color:#475569; line-height:1.35;">' + cleanRowKetAdmin + '</div>'
-          : '';
-
-        // Action button Buka Kunci Presensi
-        var actionAdmin = '-';
-        if (isLiburRow) {
-          actionAdmin = '<span style="color:#0369a1; font-size:0.75rem; font-weight:700;">🏖️ Hari Libur</span>';
-        } else if (row.tipe === 'Pulang' || row.status.indexOf('Selesai') !== -1 || row.timestampKeluar !== '-') {
-          actionAdmin = '<button class="btn-unlock-sm" onclick="adminUnlockAttendance(\'' + cleanRowNip + '\', \'' + safeRowNama + '\')">🔓 Buka Kunci</button>';
-        } else {
-          actionAdmin = '<span style="color: #00bfa5; font-size: 0.75rem; font-weight: 700;">Aktif Bertugas</span>';
-        }
-
-        var actionButtons = [actionAdmin];
-        var hasRowPhoto = row.fotoUrl && String(row.fotoUrl).trim() !== '' && row.fotoUrl !== '-';
-        var normThumb = normalizeDrivePhotoUrl(row.fotoUrl);
-        if (hasRowPhoto) {
-          actionButtons.push('<button type="button" class="thumb-photo-btn with-preview" onclick="viewAdminPhotoFromTable(' + i + ', \'' + safeRowId + '\')" title="Lihat Foto Selfie Presensi"><img src="' + normThumb + '" class="table-mini-thumb" onerror="this.style.display=\'none\'">📸 Foto</button>');
-        } else {
-          actionButtons.push('<button type="button" class="thumb-photo-btn" onclick="viewAdminPhotoFromTable(' + i + ', \'' + safeRowId + '\')" title="Lihat Foto Selfie Presensi">📸 Foto</button>');
-        }
-        actionButtons.push('<button type="button" class="btn-location-sm" onclick="viewAdminLocationFromTable(' + i + ', \'' + safeRowId + '\')" title="Lihat peta GPS dan radius presensi">📍 Lokasi</button>');
-        actionButtons.push('<button type="button" class="btn-location-sm" style="background:#fee2e2; color:#b91c1c; border-color:#fca5a5; font-weight:700;" onclick="adminDeleteSingleAttendanceRow(\'' + safeRowId + '\', \'' + safeRowNama + '\', \'' + (row.timestampMasuk ? row.timestampMasuk.substring(0, 10) : '') + '\')" title="Hapus catatan presensi ini">🗑️ Hapus</button>');
-
-        var actionHtml = '<div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">' + actionButtons.join('') + '</div>';
-
-        tr.innerHTML = 
-          '<td><strong>' + cleanRowNama + '</strong><br><small style="color: #64748b;">' + cleanRowNip + '</small></td>' +
-          '<td><code>' + row.id + '</code></td>' +
-          '<td><strong>' + row.timestampMasuk.substring(0, 10) + '</strong><br><small style="color: #00897b; font-weight:700;">Shift ' + row.shift + '</small></td>' +
-          '<td><span class="badge-dept">' + (row.departemen || 'Toko') + '</span><br><small style="color: #475569; font-weight:600;">' + (row.subDepartemen || 'Staff') + '</small></td>' +
-          '<td>' + row.cabang + '</td>' +
-          '<td>' + row.timestampMasuk.substring(11) + '</td>' +
-          '<td>' + (row.timestampKeluar !== '-' ? row.timestampKeluar.substring(11) : '-') + '</td>' +
-          '<td><span class="badge-duration-pill">⏱️ ' + row.lamaJam + '</span></td>' +
-          '<td>' + row.jamLembur + '</td>' +
-          '<td>' + statusBadge + ketAdminHtml + '</td>' +
-          '<td>' + actionHtml + '</td>';
-
-        tbody.appendChild(tr);
-      }
-
-      renderPaginationControls(res.page, res.totalPages);
-      if (typeof syncAdminAttendanceTopScrollbar === 'function') syncAdminAttendanceTopScrollbar();
-      if (typeof onLoadedCallback === 'function') onLoadedCallback(res.data);
-    } else {
-      if (typeof onLoadedCallback === 'function') onLoadedCallback(null);
-    }
+    renderAdminAttendanceResult(res, page, onLoadedCallback);
   });
 }
 
@@ -23091,6 +23205,54 @@ function simulateLocalBackend(funcName, args, callback) {
           dailyRecords: dailyRecords,
           matrixList: matrixList,
           allEmployees: usersList
+        }
+      });
+    } else if (funcName === 'apiGetAdminDashboardBootstrap') {
+      var mockBootSort = args[0] || 'DATE_DESC';
+      if (!window.__mockAttendanceHistory) {
+        window.__mockAttendanceHistory = getInitialMockAttendanceList();
+      }
+      var bootSorted = window.__mockAttendanceHistory.slice();
+      if (mockBootSort === 'DEPT_ASC') {
+        bootSorted.sort(function(a, b) {
+          var d = a.departemen.localeCompare(b.departemen);
+          if (d !== 0) return d;
+          var s = a.subDepartemen.localeCompare(b.subDepartemen);
+          if (s !== 0) return s;
+          return (b.timestampMasuk || '').localeCompare(a.timestampMasuk || '');
+        });
+      } else if (mockBootSort === 'DURASI_DESC') {
+        bootSorted.sort(function(a, b) { return b.lamaMenit - a.lamaMenit; });
+      } else if (mockBootSort === 'DURASI_ASC') {
+        bootSorted.sort(function(a, b) { return a.lamaMenit - b.lamaMenit; });
+      } else if (mockBootSort === 'NAME_ASC') {
+        bootSorted.sort(function(a, b) { return a.nama.localeCompare(b.nama); });
+      } else {
+        bootSorted.sort(function(a, b) { return (b.timestampMasuk || '').localeCompare(a.timestampMasuk || ''); });
+      }
+      var bootPending = window.__masterMockUsers
+        ? window.__masterMockUsers.filter(function(u) { return String(u.status || '').trim().toLowerCase() === 'pending'; }).length
+        : 0;
+      callback({
+        success: true,
+        summary: {
+          success: true,
+          totalHadir: 52,
+          totalJamKerja: 418,
+          totalLembur: 46,
+          pendingUsers: bootPending,
+          pendingIzin: 0,
+          pendingApproval: bootPending,
+          pendingCount: bootPending,
+          shiftDistribution: { Pagi: 24, Midle: 9, Sore: 15, Full: 4 },
+          branchHours: { 'Cabang Pusat Sudirman': 225, 'Cabang Barat Mall Taman Anggrek': 118, 'Cabang Timur Kelapa Gading': 75 }
+        },
+        attendance: {
+          success: true,
+          data: bootSorted.slice(0, 15),
+          total: bootSorted.length,
+          page: 1,
+          totalPages: Math.max(1, Math.ceil(bootSorted.length / 15))
         }
       });
     } else if (funcName === 'apiGetAnalyticsSummary') {
